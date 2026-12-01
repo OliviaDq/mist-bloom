@@ -4,6 +4,8 @@
  * scroll reveals, offscreen-paused ambient fog video, and accessible lightbox.
  */
 
+import { mistAudio } from './sound.js';
+
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /* --------------------------------------------------------------------------
@@ -292,54 +294,80 @@ function initLightbox() {
 }
 
 /* --------------------------------------------------------------------------
-   Exhibition Soundtrack Drawer (NetEase Playlist: 冥想)
-   Mounts iframe lazily on first click and hides via CSS visibility so
-   ambient playback continues smoothly when collapsed.
+   Exhibition Ambient Soundscape Control & Video Auto-Ducking
    -------------------------------------------------------------------------- */
 function initSoundPanel() {
   const toggle = document.getElementById('sound-toggle');
+  const toggleText = document.getElementById('sound-toggle-text');
   const panel = document.getElementById('sound-panel');
   const closeBtn = document.getElementById('sound-close');
-  const wrap = document.getElementById('sound-frame-wrap');
-  if (!toggle || !panel || !closeBtn || !wrap) return;
+  const ambientBtn = document.getElementById('ambient-toggle');
+  const ambientState = document.getElementById('ambient-state');
+  const ambientStatus = document.getElementById('ambient-status');
+  const mainVideo = document.querySelector('#artwork .video-frame video');
+  if (!toggle || !panel || !closeBtn || !ambientBtn) return;
 
-  let mounted = false;
-  let open = false;
-
-  function ensureIframe() {
-    if (mounted) return;
-    mounted = true;
-    const iframe = document.createElement('iframe');
-    iframe.src = 'https://music.163.com/outchain/player?type=0&id=14163209748&auto=0&height=280';
-    iframe.title = 'NetEase Cloud Music playlist: 冥想';
-    iframe.allow = 'autoplay';
-    iframe.setAttribute('frameborder', '0');
-    wrap.appendChild(iframe);
-    panel.hidden = false;
-    panel.classList.add('is-mounted');
-    toggle.classList.add('is-loaded');
+  function syncUI({ active, ducked }) {
+    toggle.classList.toggle('is-playing', active && !ducked);
+    if (toggleText) toggleText.textContent = active ? 'Sound · On' : 'Sound';
+    ambientBtn.setAttribute('aria-pressed', String(active));
+    if (ambientState) ambientState.textContent = active ? (ducked ? 'Paused' : 'On') : 'Off';
+    if (ambientStatus) {
+      ambientStatus.textContent = active
+        ? ducked
+          ? 'Paused while exhibition film plays'
+          : 'Playing — soft mist & harmonic drone'
+        : 'Click to resume ambient soundscape';
+    }
   }
 
-  function setOpen(next) {
-    if (next) ensureIframe();
-    open = next;
-    panel.classList.toggle('is-collapsed', !open);
+  mistAudio.onChange(syncUI);
+
+  function setPanelOpen(open) {
+    panel.hidden = !open;
     toggle.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
   }
 
-  toggle.addEventListener('click', () => setOpen(!open));
+  toggle.addEventListener('click', () => {
+    const opening = panel.hidden;
+    setPanelOpen(opening);
+    // If visitor opens Sound directly before clicking elsewhere, start gently on open
+    if (opening && !mistAudio.active && !mistAudio.userMuted) {
+      mistAudio.start({ fromUserToggle: true });
+    }
+  });
+
+  ambientBtn.addEventListener('click', () => {
+    mistAudio.toggle();
+  });
+
   closeBtn.addEventListener('click', () => {
-    setOpen(false);
+    setPanelOpen(false);
     toggle.focus();
   });
 
+  // Close drawer cleanly when clicking outside
+  document.addEventListener('click', (e) => {
+    if (panel.hidden) return;
+    if (!panel.contains(e.target) && !toggle.contains(e.target)) {
+      setPanelOpen(false);
+    }
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && open) {
-      setOpen(false);
+    if (e.key === 'Escape' && !panel.hidden) {
+      setPanelOpen(false);
       toggle.focus();
     }
   });
+
+  // Automatically duck ambient audio whenever the exhibition video plays
+  if (mainVideo) {
+    mainVideo.addEventListener('play', () => mistAudio.setVideoPlaying(true));
+    mainVideo.addEventListener('pause', () => mistAudio.setVideoPlaying(false));
+    mainVideo.addEventListener('ended', () => mistAudio.setVideoPlaying(false));
+  }
 }
 
 initHeaderAndNav();
