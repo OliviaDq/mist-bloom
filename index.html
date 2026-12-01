@@ -33,18 +33,60 @@
         <a href="#slides" data-nav="slides">Slides</a>
         <a href="#references" data-nav="references">References</a>
       </nav>
-      <button
-        class="menu-toggle"
-        id="menu-toggle"
-        type="button"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        aria-label="Open navigation menu"
-      >
-        <span class="menu-toggle-label">Menu</span>
-      </button>
+      <div class="header-controls">
+        <button
+          class="sound-toggle"
+          id="sound-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="sound-panel"
+          aria-label="Toggle exhibition soundtrack player"
+        >
+          <span class="sound-bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>Sound</span>
+        </button>
+        <button
+          class="menu-toggle"
+          id="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Open navigation menu"
+        >
+          <span class="menu-toggle-label">Menu</span>
+        </button>
+      </div>
     </div>
   </header>
+
+  <!-- Minimal Flat Soundtrack Drawer (NetEase Playlist: 冥想) -->
+  <aside class="sound-panel" id="sound-panel" aria-label="Exhibition soundtrack player" hidden>
+    <div class="sound-panel-head">
+      <div class="sound-panel-title">
+        <span class="sound-panel-label">Soundtrack</span>
+        <span class="sound-panel-name">冥想 · Ambient Playlist</span>
+      </div>
+      <button type="button" class="sound-close" id="sound-close" aria-label="Minimize soundtrack panel">
+        Hide
+      </button>
+    </div>
+    <div class="sound-frame-wrap" id="sound-frame-wrap">
+      <!-- Iframe injected lazily on first open so playback persists when panel is hidden -->
+    </div>
+    <div class="sound-panel-foot">
+      <span class="sound-hint">Continues when hidden</span>
+      <a
+        class="sound-ext"
+        href="https://music.163.com/playlist?id=14163209748"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        NetEase ↗
+      </a>
+    </div>
+  </aside>
 
   <!-- Mobile Full-Screen Flat Overlay Menu -->
   <div class="mobile-menu" id="mobile-menu" hidden>
