@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mist Bloom — Interactive Fog-Screen Installation</title>
+  <meta name="description" content="Mist Bloom is an interactive fog-screen installation by DENG Qi and JIANG Nijia (SM3805, City University of Hong Kong). Hand gestures grow, scatter, and reassemble a hyacinth of light in water mist.">
+  <meta name="theme-color" content="#050505">
+  <meta property="og:title" content="Mist Bloom — Interactive Fog-Screen Installation">
+  <meta property="og:description" content="A flower made of light blooming on a curtain of water mist. Interactive installation by DENG Qi &amp; JIANG Nijia (2026).">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/video/poster.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050505'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23c9a7ff'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23c9a7ff' stroke-opacity='.38' stroke-width='1.2'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#artwork">Skip to content</a>
+
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Minimal Flat Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#hero" aria-label="Mist Bloom — back to top">MIST BLOOM</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#artwork" data-nav="artwork">Artwork</a>
+        <a href="#process" data-nav="process">Process</a>
+        <a href="#gallery" data-nav="gallery">Gallery</a>
+        <a href="#artists" data-nav="artists">Artists</a>
+        <a href="#slides" data-nav="slides">Slides</a>
+        <a href="#references" data-nav="references">References</a>
+      </nav>
+      <button
+        class="menu-toggle"
+        id="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open navigation menu"
+      >
+        <span class="menu-toggle-label">Menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Full-Screen Flat Overlay Menu -->
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a href="#artwork"><span class="mobile-num">01</span>Artwork</a>
+      <a href="#process"><span class="mobile-num">02</span>Process</a>
+      <a href="#gallery"><span class="mobile-num">03</span>Gallery</a>
+      <a href="#artists"><span class="mobile-num">04</span>Artists</a>
+      <a href="#slides"><span class="mobile-num">05</span>Slides</a>
+      <a href="#references"><span class="mobile-num">06</span>References</a>
+    </nav>
+    <p class="mobile-meta">SM3805 · School of Creative Media · CityUHK · 2026</p>
+  </div>
+
+  <main>
+    <!-- ================================================================
+         00 · HERO — VOLUMETRIC PARTICLE THEATRE
+         Real hyacinth flower -> hands open -> mist dispersal -> MIST BLOOM
+         ================================================================ -->
+    <section class="hero" id="hero" aria-label="Mist Bloom interactive particle opening">
+      <div class="hero-stage" id="hero-stage">
+        <div class="hero-veil" id="hero-veil" aria-hidden="true"></div>
+        <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+
+        <!-- Reduced-motion / no-JS static fallback -->
+        <div class="hero-static" id="hero-static">
+          <img
+            src="assets/img/flower.png"
+            width="480"
+            height="670"
+            alt="Hyacinth bloom projected onto water mist in Mist Bloom"
+            class="hero-static-flower"
+          >
+          <div class="hero-static-copy">
+            <p class="hero-static-wordmark">MIST BLOOM</p>
+            <p class="hero-static-sub">An Interactive Fog-Screen Installation · DENG Qi &amp; JIANG Nijia · 2026</p>
+          </div>
+        </div>
+
+        <!-- Screen-reader accessible title -->
+        <p class="sr-only">Mist Bloom — An Interactive Fog-Screen Installation by DENG Qi and JIANG Nijia, 2026.</p>
+
+        <!-- Parting open-hand gesture silhouettes flanking the flower -->
+        <div class="hero-hands" id="hero-hands" aria-hidden="true">
+          <svg class="hero-hand hero-hand--left" id="hand-left" viewBox="0 0 110 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M36 126V76C36 72 32 69 27 65L16 56C13 53 12 49 15 46C18 43 22 44 26 48L36 58V28C36 24 39 21 42.5 21C46 21 49 24 49 28V54V17C49 13 52 10 55.5 10C59 10 62 13 62 17V54V21C62 17 65 14 68.5 14C72 14 75 17 75 21V57V34C75 30 78 27 81.5 27C85 27 88 30 88 34V82C88 103 76 116 66 126" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M46 86C52 80 62 79 71 84" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
+            <path d="M8 38C5 45 5 55 9 63" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4" opacity="0.5"/>
+          </svg>
+          <svg class="hero-hand hero-hand--right" id="hand-right" viewBox="0 0 110 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(110 0) scale(-1 1)">
+              <path d="M36 126V76C36 72 32 69 27 65L16 56C13 53 12 49 15 46C18 43 22 44 26 48L36 58V28C36 24 39 21 42.5 21C46 21 49 24 49 28V54V17C49 13 52 10 55.5 10C59 10 62 13 62 17V54V21C62 17 65 14 68.5 14C72 14 75 17 75 21V57V34C75 30 78 27 81.5 27C85 27 88 30 88 34V82C88 103 76 116 66 126" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M46 86C52 80 62 79 71 84" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
+              <path d="M8 38C5 45 5 55 9 63" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4" opacity="0.5"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Subtle top-left exhibition index over hero -->
+        <div class="hero-corner" id="hero-corner" aria-hidden="true">
+          <span>SM3805</span>
+          <span>FOG-SCREEN INSTALLATION</span>
+        </div>
+
+        <!-- Right-edge interactive phase controller (also acts as live progress) -->
+        <nav class="hero-phases" id="hero-phases" aria-label="Hero animation chapters">
+          <button type="button" class="phase-btn is-active" data-phase="0" aria-label="Jump to Bloom state">
+            <span class="phase-num">01</span>
+            <span class="phase-name">Bloom</span>
+            <span class="phase-bar" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="phase-btn" data-phase="0.40" aria-label="Jump to Disperse state">
+            <span class="phase-num">02</span>
+            <span class="phase-name">Disperse</span>
+            <span class="phase-bar" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="phase-btn" data-phase="0.96" aria-label="Jump to Reassemble state">
+            <span class="phase-num">03</span>
+            <span class="phase-name">Reassemble</span>
+            <span class="phase-bar" aria-hidden="true"></span>
+          </button>
+        </nav>
+
+        <!-- Opening prompt (visible at p = 0..0.15) -->
+        <div class="hero-prompt" id="hero-prompt">
+          <span class="hero-prompt-text">Scroll — Open your hands</span>
+          <span class="hero-prompt-sub">Touch or move across the bloom</span>
+          <span class="hero-scroll-line" aria-hidden="true"></span>
+        </div>
+
+        <!-- Mid-dispersal poetic whisper (visible briefly around p = 0.28..0.52) -->
+        <div class="hero-whisper" id="hero-whisper" aria-hidden="true">
+          <span>Light scattered in suspended vapour</span>
+        </div>
+
+        <!-- Ending caption below particle MIST BLOOM wordmark (visible at p = 0.84..1.0) -->
+        <div class="hero-outro" id="hero-outro">
+          <p class="hero-outro-kicker">An Interactive Fog-Screen Installation</p>
+          <p class="hero-outro-meta">Hope in Despair · DENG Qi &amp; JIANG Nijia · CityUHK 2026</p>
+          <a class="hero-explore" href="#artwork" aria-label="Scroll to Artwork section">
+            <span>Enter Exhibition</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M8 3v10m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         01 · ARTWORK — FLAT EDITORIAL EXHIBITION MONOGRAPH
+         ================================================================ -->
+    <section class="section section--artwork" id="artwork">
+      <div class="artwork-ambient" aria-hidden="true">
+        <video
+          id="ambient-video"
+          src="assets/video/loop-fog.mp4"
+          muted
+          loop
+          playsinline
+          preload="none"
+          poster="assets/video/poster.jpg"
+        ></video>
+      </div>
+
+      <div class="container">
+        <div class="section-grid section-head reveal">
+          <div class="section-index" aria-hidden="true">01</div>
+          <div class="section-title-col">
+            <h1 class="display-title">MIST BLOOM</h1>
+            <dl class="meta-strip">
+              <div><dt>Year</dt><dd>2026</dd></div>
+              <div><dt>Course</dt><dd>SM3805</dd></div>
+              <div><dt>Medium</dt><dd>Fog-Screen Projection &amp; Hand Tracking</dd></div>
+              <div><dt>Software</dt><dd>TouchDesigner</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Main exhibition video -->
+        <figure class="video-plate reveal">
+          <div class="video-frame">
+            <video
+              controls
+              playsinline
+              preload="metadata"
+              poster="assets/video/poster.jpg"
+              width="1920"
+              height="1080"
+            >
+              <source src="assets/video/mist-bloom.mp4" type="video/mp4">
+              Your browser does not support HTML5 video.
+            </video>
+          </div>
+          <figcaption class="plate-caption">
+            <span>Exhibition documentation — projection, TouchDesigner particle network, and visitor interaction</span>
+            <span class="mono-num">01:52 · 1080P</span>
+          </figcaption>
+        </figure>
+
+        <!-- Flat two-column curatorial & technical statement -->
+        <div class="section-grid statement-block reveal">
+          <div class="section-index sub-label">Statement</div>
+          <div class="statement-cols">
+            <div class="statement-col">
+              <h2 class="sub-heading">Hope in Despair</h2>
+              <p>
+                <em>Mist Bloom</em> is an interactive installation in which a hyacinth made of light grows,
+                scatters, and returns on a curtain of rising water vapour. The soft, quick-fading mist stands for
+                hope in hard times — shaky, fleeting, and impossible to grasp. Yet even within that unclear and
+                unstable air, a small flower keeps growing and blooming.
+              </p>
+              <p>
+                Projected in front of a black backdrop, the bloom hovers visibly within arm's reach, yet cannot be
+                held. When a visitor's hand passes straight through the fog screen, the image breaks apart in the
+                vapour and slowly gathers itself again.
+              </p>
+            </div>
+            <div class="statement-col">
+              <h2 class="sub-heading">Scattering Medium &amp; System</h2>
+              <p>
+                The installation relies on <strong>scattering medium imaging</strong>: a modified laminar fog
+                machine generates a flat sheet of suspended water droplets in place of a solid screen. Light from
+                a projector scatters across those droplets to form a floating mid-air image.
+              </p>
+              <p>
+                A webcam reads hand gestures in front of the plinth and feeds them into
+                <strong>TouchDesigner</strong>. Sliced forward and reverse bloom clips drive growth and
+                regression, while a 3D instanced particle network with noise displacement and a feedback fade loop
+                dissolves the flower into drifting mist whenever both palms open.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flat 4-step Interactive Gesture Guide (faithful to exhibition plaque) -->
+        <div class="section-grid gestures-block reveal">
+          <div class="section-index sub-label">Gestures</div>
+          <div class="gestures-wrap">
+            <h2 class="sub-heading">Interactive Gesture Guide</h2>
+            <ol class="gesture-grid">
+              <li class="gesture-item">
+                <div class="gesture-top">
+                  <span class="gesture-step">Step 01</span>
+                  <svg class="gesture-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+                    <path d="M26 42V25l-5-4c-1.3-1-1.6-2.8-.6-3.9 1-1 2.6-.9 3.8.2L27 20V10c0-1.5 1.1-2.5 2.4-2.5S32 8.5 32 10v9V7c0-1.5 1.1-2.5 2.4-2.5S37 5.5 37 7v12V9c0-1.5 1.1-2.5 2.4-2.5S42 7.5 42 9v12v-7c0-1.4 1.1-2.4 2.4-2.4S47 12.6 47 14v15c0 6.5-3.8 10.5-7.5 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <h3 class="gesture-title">Raise one open hand</h3>
+                <p class="gesture-desc">Raise one hand and open your palm. The plant begins to grow.</p>
+              </li>
+
+              <li class="gesture-item">
+                <div class="gesture-top">
+                  <span class="gesture-step">Step 02</span>
+                  <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
+                    <path d="M16 42V26l-4-3.5c-1.1-.9-1.3-2.4-.5-3.4.8-.9 2.2-.8 3.2.2L17 21v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v8V9.5c0-1.2.9-2.1 2-2.1s2 .9 2 2.1V20v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v10v-6c0-1.2.9-2 2-2s2 .8 2 2v13c0 5.6-3.2 9.2-6.4 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                    <g transform="translate(88 0) scale(-1 1)">
+                      <path d="M16 42V26l-4-3.5c-1.1-.9-1.3-2.4-.5-3.4.8-.9 2.2-.8 3.2.2L17 21v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v8V9.5c0-1.2.9-2.1 2-2.1s2 .9 2 2.1V20v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v10v-6c0-1.2.9-2 2-2s2 .8 2 2v13c0 5.6-3.2 9.2-6.4 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                  </svg>
+                </div>
+                <h3 class="gesture-title">Raise the other open hand</h3>
+                <p class="gesture-desc">Keep the first hand open and raise the second open. The flower dissolves into mist.</p>
+              </li>
+
+              <li class="gesture-item">
+                <div class="gesture-top">
+                  <span class="gesture-step">Step 03</span>
+                  <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
+                    <!-- Left fist -->
+                    <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
+                    <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                    <!-- Right open hand -->
+                    <g transform="translate(88 0) scale(-1 1)">
+                      <path d="M16 42V26l-4-3.5c-1.1-.9-1.3-2.4-.5-3.4.8-.9 2.2-.8 3.2.2L17 21v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v8V9.5c0-1.2.9-2.1 2-2.1s2 .9 2 2.1V20v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v10v-6c0-1.2.9-2 2-2s2 .8 2 2v13c0 5.6-3.2 9.2-6.4 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                  </svg>
+                </div>
+                <h3 class="gesture-title">Make one hand a fist</h3>
+                <p class="gesture-desc">Clench one hand into a fist while keeping the other open. The plant restores to full bloom.</p>
+              </li>
+
+              <li class="gesture-item">
+                <div class="gesture-top">
+                  <span class="gesture-step">Step 04</span>
+                  <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
+                    <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
+                    <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                    <g transform="translate(88 0) scale(-1 1)">
+                      <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
+                      <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                    </g>
+                  </svg>
+                </div>
+                <h3 class="gesture-title">Make both hands fists</h3>
+                <p class="gesture-desc">Clench both hands into fists. The flower returns to an un-budded state.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Flat System Ledger -->
+        <div class="section-grid specs-block reveal">
+          <div class="section-index sub-label">System</div>
+          <dl class="spec-ledger">
+            <div class="spec-row">
+              <dt>Imaging Principle</dt>
+              <dd>Scattering medium imaging — water mist replaces a solid projection surface</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Visual Engine</dt>
+              <dd>TouchDesigner — forward/reverse bloom playback &amp; 3D instanced noise-feedback particles</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Gesture Sensing</dt>
+              <dd>Webcam hand tracking mapped to growth, dispersal, reassembly, and reset</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Physical Setup</dt>
+              <dd>Laminar fog machine, projector, custom plinth enclosure, matte black backdrop</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Direct Touch</dt>
+              <dd>Visitors can pass their hands directly through the rising mist curtain</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         02 · PRODUCTION SCHEDULE — CHRONOLOGICAL FLAT LEDGER
+         ================================================================ -->
+    <section class="section" id="process">
+      <div class="container">
+        <div class="section-grid section-head reveal">
+          <div class="section-index" aria-hidden="true">02</div>
+          <div class="section-title-col">
+            <h2 class="section-title">PROCESS</h2>
+          </div>
+        </div>
+
+        <ol class="timeline">
+          <li class="timeline-entry timeline-entry--wide reveal">
+            <div class="timeline-date">
+              <time datetime="2026-10-26">26 Oct</time>
+              <span class="timeline-count">01 / 14</span>
+            </div>
+            <figure class="timeline-media">
+              <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p01-10-26.jpg" data-caption="26 Oct — First particle flower: early TouchDesigner experiments turning a flower into point-cloud particles.">
+                <img src="assets/img/process/p01-10-26.jpg" width="1600" height="883" loading="lazy" decoding="async" alt="Early TouchDesigner screenshot turning a flower into pink point-cloud particles">
+              </button>
+              <figcaption>
+                <h3>First particle flower</h3>
+                <p>Early TouchDesigner experiments turning a flower into point-cloud particles.</p>
+              </figcaption>
+            </figure>
+          </li>
+
+          <li class="timeline-entry timeline-entry--wide reveal">
+            <div class="timeline-date">
+              <time datetime="2026-10-27">27 Oct</time>
+              <span class="timeline-count">02 / 14</span>
+            </div>
+            <figure class="timeline-media">
+              <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p02-10-27.jpg" data-caption="27 Oct — Concept diagram: projector above, water-mist screen, TouchDesigner flower, and humidifier.">
+                <img src="assets/img/process/p02-10-27.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Installation concept diagram showing projector, water mist screen, TouchDesigner flower, and humidifier">
+              </button>
+              <figcaption>
+                <h3>Concept diagram</h3>
+                <p>Projector above, water-mist screen, TouchDesigner flower, and humidifier — the first layout of the installation.</p>
+              </figcaption>
+            </figure>
+          </li>
+
+          <li class="timeline-entry timeline-entry--wide reveal">
+            <div class="timeline-date">
+              <time datetime="2026-11-05">05 Nov</time>
+              <span class="timeline-count">03 / 14</span>
+            </div>
+            <figure class="timeline-media">
+              <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p03-11-05.jpg" data-caption="05 Nov — Growth network: building the TouchDesigner network driving the hyacinth's growth.">
+                <img src="assets/img/process/p03-11-05.jpg" width="1236" height="682" loading="lazy" decoding="async" alt="TouchDesigner node network controlling hyacinth bud growth">
+              </button>
+              <figcaption>
+                <h3>Growth network</h3>
+                <p>Building the TouchDesigner network that drives the hyacinth's growth and regression.</p>
+              </figcaption>
+            </figure>
+          </li>
+
+          <!-- 09 Nov — four-part field & hardware testing day grouped cleanly into two paired plates -->
+          <li class="timeline-entry timeline-entry--pair reveal">
+            <div class="timeline-date">
+              <time datetime="2026-11-09">09 Nov</time>
+              <span class="timeline-count">04–05 / 14</span>
+            </div>
+            <div class="timeline-pair">
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p04-11-09-site-test.jpg" data-caption="09 Nov — Site survey: testing the exhibition corridor for space, ambient light, and power.">
+                  <img src="assets/img/process/p04-11-09-site-test.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Exhibition corridor surveyed for installation placement and ambient lighting">
+                </button>
+                <figcaption>
+                  <h3>Site survey</h3>
+                  <p>Testing the exhibition corridor for space, light, and power.</p>
+                </figcaption>
+              </figure>
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p05-11-09-materials.jpg" data-caption="09 Nov — Materials: choosing boards and boxes for the plinth and enclosure.">
+                  <img src="assets/img/process/p05-11-09-materials.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Boards and boxes evaluated for constructing the plinth and enclosure">
+                </button>
+                <figcaption>
+                  <h3>Materials</h3>
+                  <p>Choosing boards and boxes for the plinth and enclosure.</p>
+                </figcaption>
+              </figure>
+            </div>
+          </li>
+
+          <li class="timeline-entry timeline-entry--pair reveal">
+            <div class="timeline-date">
+              <time datetime="2026-11-09">09 Nov</time>
+              <span class="timeline-count">06–07 / 14</span>
+            </div>
+            <div class="timeline-pair">
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p06-11-09-fog-screen-test.jpg" data-caption="09 Nov — Fog screen test: first run of the fog machine to check mist-sheet stability.">
+                  <img src="assets/img/process/p06-11-09-fog-screen-test.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Black laminar fog machine tested indoors producing a vertical sheet of water vapour">
+                </button>
+                <figcaption>
+                  <h3>Fog screen test</h3>
+                  <p>First run of the fog machine to check how stable the mist sheet holds in still air.</p>
+                </figcaption>
+              </figure>
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p07-11-09-fog-screen-measure.jpg" data-caption="09 Nov — Measuring: taking dimensions of the fog machine to plan the enclosure.">
+                  <img src="assets/img/process/p07-11-09-fog-screen-measure.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Measuring tape along the fog machine housing to record exact dimensions">
+                </button>
+                <figcaption>
+                  <h3>Measuring</h3>
+                  <p>Recording the fog machine dimensions to design a fitted enclosure.</p>
+                </figcaption>
+              </figure>
+            </div>
+          </li>
+
+          <li class="timeline-entry timeline-entry--pair reveal">
+            <div class="timeline-date">
+              <time datetime="2026-11-12">12–13 Nov</time>
+              <span class="timeline-count">08–09 / 14</span>
+            </div>
+            <div class="timeline-pair">
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p08-11-12.jpg" data-caption="12 Nov — First projection on mist: the violet hyacinth appears floating in vapour for the first time.">
+                  <img src="assets/img/process/p08-11-12.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="First test projection of the violet flower suspended in mist">
+                </button>
+                <figcaption>
+                  <h3>First projection on mist</h3>
+                  <p>The flower appears suspended in the fog for the first time.</p>
+                </figcaption>
+              </figure>
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p09-11-13.jpg" data-caption="13 Nov — Enclosure sketch: dimension drawings for the black plinth and surround.">
+                  <img src="assets/img/process/p09-11-13.jpg" width="900" height="1600" loading="lazy" decoding="async" alt="Hand-drawn dimensional sketch of the enclosure on a tablet">
+                </button>
+                <figcaption>
+                  <h3>Enclosure sketch</h3>
+                  <p>Dimension drawings for the plinth and matte-black surround.</p>
+                </figcaption>
+              </figure>
+            </div>
+          </li>
+
+          <li class="timeline-entry timeline-entry--pair reveal">
+            <div class="timeline-date">
+              <time datetime="2026-11-16">16–18 Nov</time>
+              <span class="timeline-count">10–11 / 14</span>
+            </div>
+            <div class="timeline-pair">
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p10-11-16.jpg" data-caption="16 Nov — Building the plinth: assembling the pedestal housing for the equipment.">
+                  <img src="assets/img/process/p10-11-16.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Assembling the white structural plinth in the corridor">
+                </button>
+                <figcaption>
+                  <h3>Building the plinth</h3>
+                  <p>Assembling the pedestal that houses the power supply and mist hardware.</p>
+                </figcaption>
+              </figure>
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p11-11-18.jpg" data-caption="18 Nov — On site: fog machine mounted on the plinth in the exhibition space.">
+                  <img src="assets/img/process/p11-11-18.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Fog machine positioned on top of the plinth inside the exhibition room">
+                </button>
+                <figcaption>
+                  <h3>On site</h3>
+                  <p>Fog machine mounted on the plinth in the exhibition space.</p>
+                </figcaption>
+              </figure>
+            </div>
+          </li>
+
+          <li class="timeline-entry timeline-entry--pair reveal">
+            <div class="timeline-date">
+              <time datetime="2026-11-18">18–23 Nov</time>
+              <span class="timeline-count">12–13 / 14</span>
+            </div>
+            <div class="timeline-pair">
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p12-11-18-lights-on.jpg" data-caption="18 Nov — Projection test: tuning colour contrast and brightness of the bloom in mist.">
+                  <img src="assets/img/process/p12-11-18-lights-on.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Glowing colour-calibrated flower floating above the fog machine in a darkened room">
+                </button>
+                <figcaption>
+                  <h3>Projection test</h3>
+                  <p>Tuning brightness, focus, and colour contrast of the bloom in mist.</p>
+                </figcaption>
+              </figure>
+              <figure class="timeline-media">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p13-11-23.jpg" data-caption="23 Nov — Calibration: aligning projector throw, webcam angle, and TouchDesigner tracking.">
+                  <img src="assets/img/process/p13-11-23.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Aligning the projector, calibration board, webcam, and laptop in front of the fog unit">
+                </button>
+                <figcaption>
+                  <h3>Calibration</h3>
+                  <p>Aligning projector angle, webcam field of view, and TouchDesigner hand recognition.</p>
+                </figcaption>
+              </figure>
+            </div>
+          </li>
+
+          <li class="timeline-entry timeline-entry--feature reveal">
+            <div class="timeline-date">
+              <time datetime="2026-11-25">25 Nov</time>
+              <span class="timeline-count">14 / 14</span>
+            </div>
+            <figure class="timeline-media">
+              <button type="button" class="lightbox-trigger" data-lightbox-group="process" data-src="assets/img/process/p14-11-25.jpg" data-caption="25 Nov — Final installation: completed black enclosure with projector, backdrop, and gesture guide.">
+                <img src="assets/img/process/p14-11-25.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Completed Mist Bloom black enclosure with projector beam, matte backdrop, and mounted gesture plaque">
+              </button>
+              <figcaption>
+                <h3>Final installation</h3>
+                <p>The finished black enclosure with projector throw, matte backdrop, and gesture guide ready for visitors.</p>
+              </figcaption>
+            </figure>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         03 · VISITOR GALLERY — SHARP FLAT EXHIBITION PLATES
+         Curated so the most luminous mist-bloom shots lead the wall
+         ================================================================ -->
+    <section class="section" id="gallery">
+      <div class="container">
+        <div class="section-grid section-head reveal">
+          <div class="section-index" aria-hidden="true">03</div>
+          <div class="section-title-col">
+            <h2 class="section-title">VISITOR GALLERY</h2>
+            <p class="section-note">Visitors gesturing and reaching into the mist at the exhibition.</p>
+          </div>
+        </div>
+
+        <div class="gallery-wall reveal" id="gallery-wall">
+          <!-- Most luminous glowing-mist interaction plates first -->
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-17.jpg" data-caption="Visitor raising an open palm before the full violet hyacinth suspended in rising mist.">
+              <img src="assets/img/gallery/visitor-17.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitor raising a hand as the purple hyacinth blooms brightly in billowing mist">
+              <span class="gallery-plate-num" aria-hidden="true">01</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-06.jpg" data-caption="A visitor reaches directly into the projected bloom, breaking light across the vapour.">
+              <img src="assets/img/gallery/visitor-06.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitor touching the glowing green and violet flower directly inside the fog screen">
+              <span class="gallery-plate-num" aria-hidden="true">02</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-19.jpg" data-caption="Opening both hands to disperse the floating bloom into particles.">
+              <img src="assets/img/gallery/visitor-19.jpg" width="900" height="1600" loading="lazy" decoding="async" alt="Visitor holding both hands open toward the violet flower hovering in mist">
+              <span class="gallery-plate-num" aria-hidden="true">03</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-15.jpg" data-caption="Close encounter with the glowing hyacinth over the black enclosure.">
+              <img src="assets/img/gallery/visitor-15.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitor facing the vivid violet flower rising from the black fog screen unit">
+              <span class="gallery-plate-num" aria-hidden="true">04</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-18.jpg" data-caption="Controlling the flower's growth cycle with a raised hand.">
+              <img src="assets/img/gallery/visitor-18.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitor gesturing toward the glowing hyacinth next to the gesture guide plaque">
+              <span class="gallery-plate-num" aria-hidden="true">05</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-14.jpg" data-caption="Two open palms held before the webcam to trigger particle dispersal.">
+              <img src="assets/img/gallery/visitor-14.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitor holding both hands open in front of the fog screen while smiling">
+              <span class="gallery-plate-num" aria-hidden="true">06</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-13.jpg" data-caption="Testing the gesture detection distance in front of the plinth.">
+              <img src="assets/img/gallery/visitor-13.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitor holding both palms forward toward the installation in the darkened gallery">
+              <span class="gallery-plate-num" aria-hidden="true">07</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-07.jpg" data-caption="Two visitors watching the mist bloom respond to an open palm.">
+              <img src="assets/img/gallery/visitor-07.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Two visitors standing before the fog screen as one raises an open hand">
+              <span class="gallery-plate-num" aria-hidden="true">08</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-03.jpg" data-caption="Visitors observing the flower float in front of the matte black backdrop.">
+              <img src="assets/img/gallery/visitor-03.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Two visitors looking at the blue-violet mist bloom above the black plinth">
+              <span class="gallery-plate-num" aria-hidden="true">09</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-12.jpg" data-caption="Demonstrating the two-hand open gesture during exhibition hours.">
+              <img src="assets/img/gallery/visitor-12.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitor demonstrating two open hands in front of Mist Bloom">
+              <span class="gallery-plate-num" aria-hidden="true">10</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-11.jpg" data-caption="Guiding guests through the four gesture states.">
+              <img src="assets/img/gallery/visitor-11.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitors discussing and testing hand gestures in front of the enclosure">
+              <span class="gallery-plate-num" aria-hidden="true">11</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-16.jpg" data-caption="Raising one hand to initiate the bloom sequence.">
+              <img src="assets/img/gallery/visitor-16.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitor raising an open palm beside the fog screen unit">
+              <span class="gallery-plate-num" aria-hidden="true">12</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-10.jpg" data-caption="Two visitors taking turns interacting with the mist projection.">
+              <img src="assets/img/gallery/visitor-10.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Two visitors standing in the gallery corridor watching the mist bloom">
+              <span class="gallery-plate-num" aria-hidden="true">13</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-09.jpg" data-caption="Examining the projected mist screen from the side angle.">
+              <img src="assets/img/gallery/visitor-09.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Two visitors watching the illuminated fog curtain from behind">
+              <span class="gallery-plate-num" aria-hidden="true">14</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-08.jpg" data-caption="Small group gathered in the exhibition corridor.">
+              <img src="assets/img/gallery/visitor-08.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Three visitors standing in the corridor watching the installation">
+              <span class="gallery-plate-num" aria-hidden="true">15</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-04.jpg" data-caption="Recording the rising laminar mist plume up close.">
+              <img src="assets/img/gallery/visitor-04.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitor filming the mist rising from the fog screen machine on a phone">
+              <span class="gallery-plate-num" aria-hidden="true">16</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-05.jpg" data-caption="Audience lined up to experience Mist Bloom.">
+              <img src="assets/img/gallery/visitor-05.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Group of visitors watching the installation along the exhibition hallway">
+              <span class="gallery-plate-num" aria-hidden="true">17</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-01.jpg" data-caption="Opening-day crowd arriving at the exhibition corridor.">
+              <img src="assets/img/gallery/visitor-01.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Crowd of exhibition visitors waiting to view Mist Bloom">
+              <span class="gallery-plate-num" aria-hidden="true">18</span>
+            </button>
+          </figure>
+          <figure class="gallery-item">
+            <button type="button" class="lightbox-trigger" data-lightbox-group="gallery" data-src="assets/img/gallery/visitor-02.jpg" data-caption="Visitors queueing outside the darkened corridor space.">
+              <img src="assets/img/gallery/visitor-02.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Visitors gathered in the hallway during the SM3805 exhibition">
+              <span class="gallery-plate-num" aria-hidden="true">19</span>
+            </button>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         04 · ARTISTS — TWO-COLUMN FLAT SWISS SPLIT
+         ================================================================ -->
+    <section class="section" id="artists">
+      <div class="container">
+        <div class="section-grid section-head reveal">
+          <div class="section-index" aria-hidden="true">04</div>
+          <div class="section-title-col">
+            <h2 class="section-title">ARTISTS</h2>
+          </div>
+        </div>
+
+        <div class="section-grid reveal">
+          <div class="section-index sub-label">Creators</div>
+          <div class="artists-grid">
+            <article class="artist-entry">
+              <figure class="artist-portrait">
+                <img
+                  src="assets/img/artists/deng-qi.jpg"
+                  width="899"
+                  height="1200"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Portrait of artist DENG Qi"
+                  class="portrait-deng"
+                >
+              </figure>
+              <div class="artist-info">
+                <h3 class="artist-name">DENG QI</h3>
+                <p class="artist-affil">Creative Media (BAS) · City University of Hong Kong</p>
+                <!-- TODO: bio -->
+                <dl class="artist-contacts">
+                  <div>
+                    <dt>School</dt>
+                    <dd><a href="mailto:q.deng@my.cityu.edu.hk">q.deng@my.cityu.edu.hk</a></dd>
+                  </div>
+                  <div>
+                    <dt>Personal</dt>
+                    <dd><a href="mailto:m13641406908@163.com">m13641406908@163.com</a></dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
+
+            <article class="artist-entry">
+              <figure class="artist-portrait">
+                <img
+                  src="assets/img/artists/jiang-nijia.jpg"
+                  width="899"
+                  height="1200"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Portrait of artist JIANG Nijia"
+                  class="portrait-jiang"
+                >
+              </figure>
+              <div class="artist-info">
+                <h3 class="artist-name">JIANG NIJIA</h3>
+                <p class="artist-affil">Creative Media (BAS) · City University of Hong Kong</p>
+                <!-- TODO: bio -->
+                <dl class="artist-contacts">
+                  <div>
+                    <dt>School</dt>
+                    <dd><a href="mailto:nijijiang2-c@my.cityu.edu.hk">nijijiang2-c@my.cityu.edu.hk</a></dd>
+                  </div>
+                  <div>
+                    <dt>Personal</dt>
+                    <dd><a href="mailto:ttunguskafish97@gmail.com">ttunguskafish97@gmail.com</a></dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         05 · SLIDES — ULTRA-FLAT FULL-WIDTH INDEX ROWS
+         ================================================================ -->
+    <section class="section" id="slides">
+      <div class="container">
+        <div class="section-grid section-head reveal">
+          <div class="section-index" aria-hidden="true">05</div>
+          <div class="section-title-col">
+            <h2 class="section-title">SLIDES</h2>
+          </div>
+        </div>
+
+        <div class="section-grid reveal">
+          <div class="section-index sub-label">Decks</div>
+          <div class="slides-list">
+            <div class="slide-row">
+              <div class="slide-info">
+                <span class="slide-num">01</span>
+                <div>
+                  <h3 class="slide-title">Proposal</h3>
+                  <p class="slide-meta">Concept sketches, scattering medium imaging, research precedents &amp; schedule · 24 slides</p>
+                </div>
+              </div>
+              <div class="slide-actions">
+                <a class="flat-link" href="https://khsj.cn/2jv4qkdo9ohclxj" target="_blank" rel="noopener noreferrer">
+                  <span>View Online</span>
+                  <span class="link-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="flat-link flat-link--muted" href="assets/docs/mist-bloom-proposal.pdf" target="_blank" rel="noopener">
+                  <span>PDF (24 MB)</span>
+                  <span class="link-arrow" aria-hidden="true">↓</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="slide-row">
+              <div class="slide-info">
+                <span class="slide-num">02</span>
+                <div>
+                  <h3 class="slide-title">Final Presentation</h3>
+                  <p class="slide-meta">Play guidance, Hope in Despair statement, TouchDesigner particle workflow &amp; site challenges · 17 slides</p>
+                </div>
+              </div>
+              <div class="slide-actions">
+                <a class="flat-link" href="https://khsj.cn/96qgqoxiraztw4q" target="_blank" rel="noopener noreferrer">
+                  <span>View Online</span>
+                  <span class="link-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="flat-link flat-link--muted" href="assets/docs/mist-bloom-final-presentation.pdf" target="_blank" rel="noopener">
+                  <span>PDF (25 MB)</span>
+                  <span class="link-arrow" aria-hidden="true">↓</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         06 · REFERENCES & AI STATEMENT
+         ================================================================ -->
+    <section class="section" id="references">
+      <div class="container">
+        <div class="section-grid section-head reveal">
+          <div class="section-index" aria-hidden="true">06</div>
+          <div class="section-title-col">
+            <h2 class="section-title">REFERENCES &amp; AI STATEMENT</h2>
+          </div>
+        </div>
+
+        <div class="section-grid reveal">
+          <div class="section-index sub-label">Bibliography</div>
+          <div class="refs-wrap">
+            <ol class="ref-list">
+              <li>
+                Biersteker, T., &amp; Amp.Amsterdam. (2016, July 7). <em>Periscopista</em> [Video]. Vimeo.
+                <a href="https://vimeo.com/173683777" target="_blank" rel="noopener noreferrer">https://vimeo.com/173683777</a>
+              </li>
+              <li>
+                HazeDisplay. (2025, June 20). <em>Interactive cyberpunk holograms projected on a fog machine</em> [Video]. YouTube.
+                <a href="https://www.youtube.com/shorts/Q3rG4C1Kq_4" target="_blank" rel="noopener noreferrer">https://www.youtube.com/shorts/Q3rG4C1Kq_4</a>
+              </li>
+              <li>
+                HazeDisplay. (2026, March 13). <em>Hatsune Miku dancing hologram projected on a HazeDisplay fog machine</em> [Video]. YouTube.
+              </li>
+              <li>
+                HazeDisplay. (2026, April 13). <em>Darth Vader Star Wars hologram projected on a HazeDisplay fog machine</em> [Video]. YouTube.
+                <a href="https://youtube.com/shorts/67rbL250wHY" target="_blank" rel="noopener noreferrer">https://youtube.com/shorts/67rbL250wHY</a>
+              </li>
+              <li>
+                HazeDisplay. (2026, April 13). <em>Dancing cat hologram projected onto a HazeDisplay fog machine</em> [Video]. YouTube.
+                <a href="https://youtube.com/shorts/xe5jJs-Ux9E" target="_blank" rel="noopener noreferrer">https://youtube.com/shorts/xe5jJs-Ux9E</a>
+              </li>
+            </ol>
+
+            <div class="ref-doc-link">
+              <a class="flat-link flat-link--muted" href="assets/docs/references.pdf" target="_blank" rel="noopener">
+                <span>Original References PDF</span>
+                <span class="link-arrow" aria-hidden="true">↓</span>
+              </a>
+            </div>
+
+            <aside class="ai-statement" aria-label="AI usage statement">
+              <span class="ai-statement-label">AI Statement</span>
+              <p>Website beautification is assisted by AI for production.</p>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-brand">MIST BLOOM</span>
+        <span class="footer-copy">© 2026 DENG Qi &amp; JIANG Nijia · School of Creative Media, City University of Hong Kong</span>
+      </div>
+      <a class="footer-top" href="#hero">
+        <span>Back to top</span>
+        <span aria-hidden="true">↑</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Unified Accessible Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-shell">
+      <div class="lightbox-bar">
+        <span class="lightbox-counter" id="lightbox-counter">01 / 19</span>
+        <button type="button" class="lightbox-btn lightbox-close" id="lightbox-close" aria-label="Close image viewer">
+          <span>Close</span>
+          <span class="lightbox-key" aria-hidden="true">ESC</span>
+        </button>
+      </div>
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-arrow lightbox-prev" id="lightbox-prev" aria-label="Previous image">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" src="" alt="">
+          <figcaption id="lightbox-caption"></figcaption>
+        </figure>
+        <button type="button" class="lightbox-arrow lightbox-next" id="lightbox-next" aria-label="Next image">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/particles.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
