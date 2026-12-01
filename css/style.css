@@ -361,21 +361,19 @@ ul {
   isolation: isolate;
 }
 
-/* Subtle breathing mist backlight driven by scroll progress */
+/* Soft volumetric flashlight halo tracking the beam in darkroom mist */
 .hero-veil {
   position: absolute;
-  inset: -12%;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
     radial-gradient(
-      ellipse 44% 52% at 50% 48%,
-      rgba(201, 167, 255, var(--veil-alpha, 0.09)) 0%,
-      rgba(164, 114, 214, calc(var(--veil-alpha, 0.09) * 0.42)) 38%,
-      rgba(5, 5, 5, 0) 74%
+      circle clamp(260px, 34vw, 520px) at var(--light-x, 50%) var(--light-y, 44%),
+      rgba(224, 200, 255, var(--veil-alpha, 0.11)) 0%,
+      rgba(168, 120, 220, calc(var(--veil-alpha, 0.11) * 0.42)) 42%,
+      rgba(5, 5, 5, 0) 76%
     );
-  transform: scale(var(--veil-scale, 1));
-  will-change: transform, opacity;
 }
 
 .hero-canvas {
@@ -437,35 +435,6 @@ ul {
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   opacity: var(--corner-opacity, 0.8);
-}
-
-/* Parting open-hand gesture silhouettes */
-.hero-hands {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(13rem, 34vw, 31rem);
-  opacity: var(--hands-opacity, 0.68);
-  transition: opacity 0.12s linear;
-}
-
-.hero-hand {
-  width: clamp(64px, 7.5vw, 106px);
-  height: auto;
-  color: rgba(236, 233, 228, 0.72);
-  will-change: transform;
-}
-
-.hero-hand--left {
-  transform: translate3d(calc(var(--hand-shift, 0px) * -1), 0, 0) rotate(calc(var(--hand-rot, 0deg) * -1));
-}
-
-.hero-hand--right {
-  transform: translate3d(var(--hand-shift, 0px), 0, 0) rotate(var(--hand-rot, 0deg));
 }
 
 /* Right-edge vertical chapter nav */
@@ -1594,14 +1563,6 @@ ul {
     grid-template-columns: 1fr;
   }
 
-  .hero-hands {
-    gap: clamp(9.5rem, 52vw, 18rem);
-  }
-
-  .hero-hand {
-    width: 56px;
-  }
-
   .hero-phases {
     right: 0.85rem;
   }
@@ -1659,14 +1620,6 @@ ul {
     margin-bottom: 10px;
   }
 
-  .hero-hands {
-    gap: 64vw;
-  }
-
-  .hero-hand {
-    width: 46px;
-  }
-
   .hero-phases {
     display: none;
   }
@@ -1691,7 +1644,6 @@ ul {
   }
 
   .hero-canvas,
-  .hero-hands,
   .hero-phases,
   .hero-prompt,
   .hero-whisper,

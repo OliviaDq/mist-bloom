@@ -73,8 +73,8 @@
         <div class="hero-static" id="hero-static">
           <img
             src="assets/img/flower.png"
-            width="480"
-            height="670"
+            width="473"
+            height="910"
             alt="Hyacinth bloom projected onto water mist in Mist Bloom"
             class="hero-static-flower"
           >
@@ -86,22 +86,6 @@
 
         <!-- Screen-reader accessible title -->
         <p class="sr-only">Mist Bloom — An Interactive Fog-Screen Installation by DENG Qi and JIANG Nijia, 2026.</p>
-
-        <!-- Parting open-hand gesture silhouettes flanking the flower -->
-        <div class="hero-hands" id="hero-hands" aria-hidden="true">
-          <svg class="hero-hand hero-hand--left" id="hand-left" viewBox="0 0 110 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M36 126V76C36 72 32 69 27 65L16 56C13 53 12 49 15 46C18 43 22 44 26 48L36 58V28C36 24 39 21 42.5 21C46 21 49 24 49 28V54V17C49 13 52 10 55.5 10C59 10 62 13 62 17V54V21C62 17 65 14 68.5 14C72 14 75 17 75 21V57V34C75 30 78 27 81.5 27C85 27 88 30 88 34V82C88 103 76 116 66 126" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M46 86C52 80 62 79 71 84" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
-            <path d="M8 38C5 45 5 55 9 63" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4" opacity="0.5"/>
-          </svg>
-          <svg class="hero-hand hero-hand--right" id="hand-right" viewBox="0 0 110 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g transform="translate(110 0) scale(-1 1)">
-              <path d="M36 126V76C36 72 32 69 27 65L16 56C13 53 12 49 15 46C18 43 22 44 26 48L36 58V28C36 24 39 21 42.5 21C46 21 49 24 49 28V54V17C49 13 52 10 55.5 10C59 10 62 13 62 17V54V21C62 17 65 14 68.5 14C72 14 75 17 75 21V57V34C75 30 78 27 81.5 27C85 27 88 30 88 34V82C88 103 76 116 66 126" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M46 86C52 80 62 79 71 84" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
-              <path d="M8 38C5 45 5 55 9 63" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4" opacity="0.5"/>
-            </g>
-          </svg>
-        </div>
 
         <!-- Subtle top-left exhibition index over hero -->
         <div class="hero-corner" id="hero-corner" aria-hidden="true">
@@ -130,8 +114,7 @@
 
         <!-- Opening prompt (visible at p = 0..0.15) -->
         <div class="hero-prompt" id="hero-prompt">
-          <span class="hero-prompt-text">Scroll — Open your hands</span>
-          <span class="hero-prompt-sub">Touch or move across the bloom</span>
+          <span class="hero-prompt-text">Move to light · Click or scroll to disperse</span>
           <span class="hero-scroll-line" aria-hidden="true"></span>
         </div>
 
@@ -144,8 +127,8 @@
         <div class="hero-outro" id="hero-outro">
           <p class="hero-outro-kicker">An Interactive Fog-Screen Installation</p>
           <p class="hero-outro-meta">Hope in Despair · DENG Qi &amp; JIANG Nijia · CityUHK 2026</p>
-          <a class="hero-explore" href="#artwork" aria-label="Scroll to Artwork section">
-            <span>Enter Exhibition</span>
+          <a class="hero-explore" id="hero-explore" href="#artwork" aria-label="Disperse wordmark and enter exhibition">
+            <span>Click to Disperse · Enter</span>
             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
               <path d="M8 3v10m0 0-4-4m4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
