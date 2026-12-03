@@ -109,10 +109,50 @@
 
         <p class="sr-only">Mist Bloom — An Interactive Fog-Screen Installation by DENG Qi and JIANG Nijia, 2026.</p>
 
-        <div class="hero-corner" id="hero-corner" aria-hidden="true">
+        <div class="hero-corner" id="hero-corner">
           <span>SM3805</span>
           <span>FOG-SCREEN INSTALLATION</span>
+          <button
+            type="button"
+            class="gesture-launch-btn"
+            id="gesture-launch-hero"
+            data-gesture-launch
+            aria-label="Start live webcam hand-gesture mode"
+          >
+            <span class="gesture-dot" aria-hidden="true"></span>
+            <span>Live Hand Gesture</span>
+          </button>
         </div>
+
+        <!-- Minimal Flat Live Hand-Gesture HUD (hidden until activated) -->
+        <aside class="gesture-hud" id="gesture-hud" aria-label="Live hand gesture controls" hidden>
+          <div class="gesture-hud-head">
+            <span class="gesture-hud-label">Live Gesture · MediaPipe</span>
+            <button type="button" class="gesture-exit-btn" id="gesture-exit" aria-label="Exit hand gesture mode">
+              Exit
+            </button>
+          </div>
+          <div class="gesture-cam-box">
+            <video id="gesture-cam" autoplay muted playsinline></video>
+            <canvas id="gesture-skeleton" width="240" height="148" aria-hidden="true"></canvas>
+            <p class="gesture-cam-notice" id="gesture-cam-notice" hidden></p>
+          </div>
+          <p class="gesture-hud-status" id="gesture-status">Show your hands to the camera</p>
+          <div class="gesture-sim-grid" role="group" aria-label="Gesture states and simulation buttons">
+            <button type="button" class="gesture-sim-btn" data-gesture-sim="step1" aria-pressed="false">
+              <span class="mono-num">01</span> Grow
+            </button>
+            <button type="button" class="gesture-sim-btn" data-gesture-sim="step2" aria-pressed="false">
+              <span class="mono-num">02</span> Disperse
+            </button>
+            <button type="button" class="gesture-sim-btn" data-gesture-sim="step3" aria-pressed="false">
+              <span class="mono-num">03</span> Bloom
+            </button>
+            <button type="button" class="gesture-sim-btn" data-gesture-sim="step4" aria-pressed="false">
+              <span class="mono-num">04</span> Bud
+            </button>
+          </div>
+        </aside>
 
         <nav class="hero-phases" id="hero-phases" aria-label="Hero animation chapters">
           <button type="button" class="phase-btn is-active" data-phase="0" aria-label="Jump to Bloom state">
@@ -228,7 +268,13 @@
         <div class="section-grid gestures-block reveal">
           <div class="section-index sub-label">Gestures</div>
           <div class="gestures-wrap">
-            <h2 class="sub-heading">Interactive Gesture Guide</h2>
+            <div class="gestures-head">
+              <h2 class="sub-heading">Interactive Gesture Guide</h2>
+              <button type="button" class="flat-link gesture-try-link" data-gesture-launch>
+                <span>Try with Camera</span>
+                <span class="link-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
             <ol class="gesture-grid">
               <li class="gesture-item">
                 <div class="gesture-top">
@@ -1073,7 +1119,23 @@
                 <span class="link-arrow" aria-hidden="true">↓</span>
               </a>
             </div>
+          </div>
+        </div>
 
+        <div class="section-grid thanks-block reveal">
+          <div class="section-index sub-label">Special Thanks</div>
+          <div class="thanks-wrap">
+            <ul class="thanks-list" aria-label="Special thanks acknowledgements">
+              <li>Miu Ling LAM</li>
+              <li>WONG Mei Po</li>
+              <li>Shek Gor</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="section-grid credits-block reveal">
+          <div class="section-index sub-label">Credits</div>
+          <div class="credits-wrap">
             <aside class="ai-statement" aria-label="Music credit and AI usage statement">
               <div class="credit-item">
                 <span class="ai-statement-label">Website Music</span>
@@ -1134,6 +1196,7 @@
   </div>
 
   <script type="module" src="js/particles.js"></script>
+  <script type="module" src="js/gesture.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -313,8 +313,8 @@ function initSoundControl() {
     if (label) {
       label.textContent = playing ? 'Pause' : duckedByVideo ? 'Paused' : 'Music';
     }
-    if (iconPlay) iconPlay.hidden = playing;
-    if (iconPause) iconPause.hidden = !playing;
+    if (iconPlay) iconPlay.toggleAttribute('hidden', playing);
+    if (iconPause) iconPause.toggleAttribute('hidden', !playing);
   }
 
   mistAudio.onChange(syncUI);

@@ -294,6 +294,7 @@ uniform float uTime;
 uniform vec2 uLight;
 uniform float uLightRadius;
 uniform float uLightActive;
+uniform float uKeyBlack;
 
 out vec4 outColor;
 
@@ -329,6 +330,10 @@ void main() {
   if (uProgress > 0.34) discard;
 
   vec4 tex = texture(uTex, vUv);
+  if (uKeyBlack > 0.5) {
+    float maxC = max(tex.r, max(tex.g, tex.b));
+    tex.a = smoothstep(0.035, 0.14, maxC);
+  }
   if (tex.a < 0.01) discard;
 
   // Radial + organic noise dissolve synced with particle peel-off threshold
@@ -645,6 +650,15 @@ class WebGLHeroEngine {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flowerImg);
     gl.generateMipmap(gl.TEXTURE_2D);
 
+    // Live growth video texture used in Webcam Hand Gesture Mode
+    this.videoTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.videoTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    this.videoEl = null;
+
     this.qu = {
       rect: gl.getUniformLocation(this.quadProg, 'uRect'),
       aspect: gl.getUniformLocation(this.quadProg, 'uAspect'),
@@ -654,6 +668,7 @@ class WebGLHeroEngine {
       light: gl.getUniformLocation(this.quadProg, 'uLight'),
       lightRadius: gl.getUniformLocation(this.quadProg, 'uLightRadius'),
       lightActive: gl.getUniformLocation(this.quadProg, 'uLightActive'),
+      keyBlack: gl.getUniformLocation(this.quadProg, 'uKeyBlack'),
     };
 
     // 2) Particle program
@@ -708,6 +723,10 @@ class WebGLHeroEngine {
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
   }
 
+  setVideoSource(videoEl) {
+    this.videoEl = videoEl || null;
+  }
+
   render(state) {
     const gl = this.gl;
     gl.clearColor(0, 0, 0, 0);
@@ -733,11 +752,17 @@ class WebGLHeroEngine {
     }
     gl.bindVertexArray(null);
 
-    // Pass 2: Crisp flat studio hyacinth quad with flashlight illumination & petal erosion
+    // Pass 2: Crisp flat studio hyacinth (or live growth video in Gesture Mode)
     if (state.progress < 0.34) {
       gl.useProgram(this.quadProg);
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, this.flowerTex);
+      const useVideo = Boolean(state.gestureMode && this.videoEl && this.videoEl.readyState >= 2);
+      if (useVideo) {
+        gl.bindTexture(gl.TEXTURE_2D, this.videoTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.videoEl);
+      } else {
+        gl.bindTexture(gl.TEXTURE_2D, this.flowerTex);
+      }
       gl.uniform1i(this.qu.tex, 0);
       gl.uniform4f(this.qu.rect, this.rect.cx, this.rect.cy, this.rect.halfW, this.rect.halfH);
       gl.uniform1f(this.qu.aspect, state.aspect);
@@ -746,6 +771,7 @@ class WebGLHeroEngine {
       gl.uniform2f(this.qu.light, state.lightX, state.lightY);
       gl.uniform1f(this.qu.lightRadius, state.lightRadius);
       gl.uniform1f(this.qu.lightActive, state.lightActive);
+      gl.uniform1f(this.qu.keyBlack, useVideo ? 1.0 : 0.0);
 
       gl.bindVertexArray(this.quadVao);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -768,12 +794,17 @@ class Canvas2DHeroEngine {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.flowerImg = flowerImg;
+    this.videoEl = null;
     this.data = null;
     this.total = 0;
     this.stride = 14;
     this.rect = { cx: 0, cy: 0, halfW: 0.4, halfH: 0.6, w: 0.8, h: 1.2 };
     this.width = 1;
     this.height = 1;
+  }
+
+  setVideoSource(videoEl) {
+    this.videoEl = videoEl || null;
   }
 
   upload(packed, rect) {
@@ -803,7 +834,7 @@ class Canvas2DHeroEngine {
 
     ctx.clearRect(0, 0, w, h);
 
-    // Draw flat flower image fading smoothly into particles
+    // Draw flat flower image (or live growth video in Gesture Mode) fading smoothly into particles
     if (p < 0.28) {
       const fx = halfW + ((this.rect.cx - this.rect.halfW) / aspect) * halfW;
       const fy = halfH - (this.rect.cy + this.rect.halfH) * halfH;
@@ -811,7 +842,8 @@ class Canvas2DHeroEngine {
       const fh = this.rect.h * halfH;
       ctx.save();
       ctx.globalAlpha = 1 - smoothstep(0.05, 0.25, p);
-      ctx.drawImage(this.flowerImg, fx, fy, fw, fh);
+      const src = state.gestureMode && this.videoEl && this.videoEl.readyState >= 2 ? this.videoEl : this.flowerImg;
+      ctx.drawImage(src, fx, fy, fw, fh);
       ctx.restore();
     }
 
@@ -942,9 +974,12 @@ async function initHero() {
     burstOriginX: 0,
     burstOriginY: 0.1,
     burstStartTime: 0,
+    gestureMode: false,
+    gestureHandActive: false,
   };
 
   function readScrollTarget() {
+    if (state.gestureMode) return;
     const rect = hero.getBoundingClientRect();
     const scrollable = Math.max(hero.offsetHeight - window.innerHeight, 1);
     state.targetProgress = clamp(-rect.top / scrollable, 0, 1);
@@ -991,7 +1026,7 @@ async function initHero() {
   // - At Bloom (p < 0.28): smoothly disperse the flower into MIST BLOOM
   // - At Reassembled MIST BLOOM (p > 0.72): fire the click-to-disperse shockwave & enter exhibition
   stage.addEventListener('click', (e) => {
-    if (e.target.closest('button, a')) return;
+    if (state.gestureMode || e.target.closest('button, a, .gesture-hud')) return;
     const rect = stage.getBoundingClientRect();
     const wx = (((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1) * aspect;
     const wy = 1 - ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2;
@@ -1012,22 +1047,26 @@ async function initHero() {
     });
   }
 
-  // Flashlight pointer tracking
-  function handlePointer(clientX, clientY) {
-    const rect = stage.getBoundingClientRect();
-    if (clientY < rect.top || clientY > rect.bottom) {
+  // Flashlight pointer tracking (ignore HUD controls so clicks never pull spotlight off the bloom)
+  function handlePointer(e) {
+    if (e.target && e.target.closest && e.target.closest('.gesture-hud, .gesture-launch-btn')) {
       state.pointerInside = false;
       return;
     }
-    const nx = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-    const ny = 1 - ((clientY - rect.top) / Math.max(rect.height, 1)) * 2;
+    const rect = stage.getBoundingClientRect();
+    if (e.clientY < rect.top || e.clientY > rect.bottom) {
+      state.pointerInside = false;
+      return;
+    }
+    const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+    const ny = 1 - ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2;
     state.targetLightX = nx * aspect;
     state.targetLightY = ny;
     state.pointerInside = true;
   }
 
-  window.addEventListener('pointermove', (e) => handlePointer(e.clientX, e.clientY), { passive: true });
-  window.addEventListener('pointerdown', (e) => handlePointer(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('pointermove', handlePointer, { passive: true });
+  window.addEventListener('pointerdown', handlePointer, { passive: true });
   window.addEventListener('pointerleave', () => {
     state.pointerInside = false;
   });
@@ -1097,7 +1136,7 @@ async function initHero() {
   let lastTs = 0;
 
   function tick(ts) {
-    if (!inView || document.hidden) {
+    if ((!inView && !state.gestureMode) || document.hidden) {
       rafId = 0;
       return;
     }
@@ -1109,8 +1148,8 @@ async function initHero() {
     const pDiff = state.targetProgress - state.progress;
     state.progress += Math.abs(pDiff) < 0.0004 ? pDiff : pDiff * Math.min(dt * 6.8, 0.22);
 
-    // Flashlight target: locks to pointer when active, else gently sweeps across the bloom/wordmark
-    if (!state.pointerInside) {
+    // Flashlight target: locks to hand/pointer when active, else gently sweeps across bloom/wordmark
+    if (!state.pointerInside && !state.gestureHandActive) {
       const sweepX = Math.sin(state.time * 0.42) * (state.progress > 0.65 ? aspect * 0.36 : 0.16);
       const sweepY = 0.16 + Math.cos(state.time * 0.58) * 0.14;
       state.targetLightX = sweepX;
@@ -1119,7 +1158,7 @@ async function initHero() {
 
     const prevLx = state.lightX;
     const prevLy = state.lightY;
-    const lerpSpeed = state.pointerInside ? Math.min(dt * 10.5, 0.32) : Math.min(dt * 3.0, 0.1);
+    const lerpSpeed = state.pointerInside || state.gestureHandActive ? Math.min(dt * 10.5, 0.32) : Math.min(dt * 3.0, 0.1);
     state.lightX += (state.targetLightX - state.lightX) * lerpSpeed;
     state.lightY += (state.targetLightY - state.lightY) * lerpSpeed;
 
@@ -1140,7 +1179,7 @@ async function initHero() {
   }
 
   function startLoop() {
-    if (!rafId && inView && !document.hidden) {
+    if (!rafId && (inView || state.gestureMode) && !document.hidden) {
       lastTs = 0;
       rafId = requestAnimationFrame(tick);
     }
@@ -1165,6 +1204,47 @@ async function initHero() {
       rafId = 0;
     }
   });
+
+  // Expose clean bridge for Live Webcam Hand-Gesture Mode (js/gesture.js)
+  window.__mistHero = {
+    enterGestureMode(videoEl) {
+      state.gestureMode = true;
+      state.pointerInside = false;
+      state.bursting = false;
+      state.burst = 0;
+      state.targetProgress = 0;
+      state.progress = 0;
+      state.targetLightX = 0;
+      state.targetLightY = 0.08;
+      engine.setVideoSource(videoEl);
+      stage.classList.add('is-gesture-mode');
+      inView = true;
+      startLoop();
+    },
+    exitGestureMode() {
+      state.gestureMode = false;
+      state.gestureHandActive = false;
+      engine.setVideoSource(null);
+      stage.classList.remove('is-gesture-mode');
+      readScrollTarget();
+    },
+    /** level in [0..1]: 0 = crisp growing/bloomed flower, 1 = full billowing mist particles */
+    setGestureDisperse(level) {
+      if (!state.gestureMode) return;
+      state.targetProgress = clamp(level, 0, 1) * 0.42;
+    },
+    /** nx, ny in [-1..1] normalized viewport coordinates, or null when no hand visible */
+    setGestureLight(nx, ny) {
+      if (!state.gestureMode) return;
+      if (nx == null || ny == null) {
+        state.gestureHandActive = false;
+        return;
+      }
+      state.gestureHandActive = true;
+      state.targetLightX = clamp(nx, -1, 1) * state.aspect;
+      state.targetLightY = clamp(ny, -1, 1);
+    },
+  };
 
   syncOverlays(state.progress);
   startLoop();
