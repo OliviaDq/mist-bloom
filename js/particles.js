@@ -10,8 +10,6 @@
  *    shatter the wordmark into vanishing sparks and glide smoothly into the exhibition.
  */
 
-import { mistAudio } from './sound.js';
-
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function mulberry32(seed) {
@@ -977,7 +975,6 @@ async function initHero() {
     state.burstOriginX = originX;
     state.burstOriginY = originY;
     state.burstStartTime = state.time;
-    mistAudio.playDisperseShimmer();
 
     window.setTimeout(() => {
       const artwork = document.getElementById('artwork');

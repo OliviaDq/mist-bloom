@@ -294,85 +294,46 @@ function initLightbox() {
 }
 
 /* --------------------------------------------------------------------------
-   Exhibition Ambient Soundscape Control & Video Auto-Ducking
+   Background Music Play/Pause Button & Video Auto-Pause
    -------------------------------------------------------------------------- */
-function initSoundPanel() {
-  const toggle = document.getElementById('sound-toggle');
-  const toggleText = document.getElementById('sound-toggle-text');
-  const panel = document.getElementById('sound-panel');
-  const closeBtn = document.getElementById('sound-close');
-  const ambientBtn = document.getElementById('ambient-toggle');
-  const ambientState = document.getElementById('ambient-state');
-  const ambientStatus = document.getElementById('ambient-status');
-  const mainVideo = document.querySelector('#artwork .video-frame video');
-  if (!toggle || !panel || !closeBtn || !ambientBtn) return;
+function initSoundControl() {
+  const btn = document.getElementById('sound-toggle');
+  const label = document.getElementById('sound-toggle-text');
+  const iconPlay = document.getElementById('sound-icon-play');
+  const iconPause = document.getElementById('sound-icon-pause');
+  if (!btn) return;
 
-  function syncUI({ active, ducked }) {
-    toggle.classList.toggle('is-playing', active && !ducked);
-    if (toggleText) toggleText.textContent = active ? 'Sound · On' : 'Sound';
-    ambientBtn.setAttribute('aria-pressed', String(active));
-    if (ambientState) ambientState.textContent = active ? (ducked ? 'Paused' : 'On') : 'Off';
-    if (ambientStatus) {
-      ambientStatus.textContent = active
-        ? ducked
-          ? 'Paused while exhibition film plays'
-          : 'Playing — soft mist & harmonic drone'
-        : 'Click to resume ambient soundscape';
+  function syncUI({ playing, duckedByVideo }) {
+    btn.classList.toggle('is-playing', playing);
+    btn.setAttribute('aria-pressed', String(playing));
+    btn.setAttribute(
+      'aria-label',
+      playing ? 'Pause background music (Ayama — Van Sandano)' : 'Play background music (Ayama — Van Sandano)'
+    );
+    if (label) {
+      label.textContent = playing ? 'Pause' : duckedByVideo ? 'Paused' : 'Music';
     }
+    if (iconPlay) iconPlay.hidden = playing;
+    if (iconPause) iconPause.hidden = !playing;
   }
 
   mistAudio.onChange(syncUI);
+  syncUI({ playing: mistAudio.isPlaying, duckedByVideo: mistAudio.isDuckedByVideo });
 
-  function setPanelOpen(open) {
-    panel.hidden = !open;
-    toggle.classList.toggle('is-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-  }
-
-  toggle.addEventListener('click', () => {
-    const opening = panel.hidden;
-    setPanelOpen(opening);
-    // If visitor opens Sound directly before clicking elsewhere, start gently on open
-    if (opening && !mistAudio.active && !mistAudio.userMuted) {
-      mistAudio.start({ fromUserToggle: true });
-    }
-  });
-
-  ambientBtn.addEventListener('click', () => {
+  btn.addEventListener('click', () => {
     mistAudio.toggle();
   });
 
-  closeBtn.addEventListener('click', () => {
-    setPanelOpen(false);
-    toggle.focus();
-  });
-
-  // Close drawer cleanly when clicking outside
-  document.addEventListener('click', (e) => {
-    if (panel.hidden) return;
-    if (!panel.contains(e.target) && !toggle.contains(e.target)) {
-      setPanelOpen(false);
-    }
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !panel.hidden) {
-      setPanelOpen(false);
-      toggle.focus();
-    }
-  });
-
-  // Automatically duck ambient audio whenever the exhibition video plays
-  if (mainVideo) {
-    mainVideo.addEventListener('play', () => mistAudio.setVideoPlaying(true));
-    mainVideo.addEventListener('pause', () => mistAudio.setVideoPlaying(false));
-    mainVideo.addEventListener('ended', () => mistAudio.setVideoPlaying(false));
+  // Pause background music automatically whenever any interactive video plays
+  const interactiveVideos = Array.from(document.querySelectorAll('video[controls]'));
+  if (interactiveVideos.length) {
+    mistAudio.bindVideos(interactiveVideos);
   }
 }
 
 initHeaderAndNav();
 initMobileMenu();
-initSoundPanel();
+initSoundControl();
 initReveals();
 initAmbientVideo();
 initLightbox();
