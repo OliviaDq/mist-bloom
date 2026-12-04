@@ -14,7 +14,7 @@
   <link rel="preload" href="assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <a class="skip-link" href="#artwork">Skip to content</a>
@@ -115,24 +115,6 @@
           <span>SM3805</span>
           <span>FOG-SCREEN INSTALLATION</span>
         </div>
-
-        <nav class="hero-phases" id="hero-phases" aria-label="Hero animation chapters">
-          <button type="button" class="phase-btn is-active" data-phase="0" aria-label="Jump to Bloom state">
-            <span class="phase-num">01</span>
-            <span class="phase-name">Bloom</span>
-            <span class="phase-bar" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="phase-btn" data-phase="0.40" aria-label="Jump to Disperse state">
-            <span class="phase-num">02</span>
-            <span class="phase-name">Disperse</span>
-            <span class="phase-bar" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="phase-btn" data-phase="0.96" aria-label="Jump to Reassemble state">
-            <span class="phase-num">03</span>
-            <span class="phase-name">Reassemble</span>
-            <span class="phase-bar" aria-hidden="true"></span>
-          </button>
-        </nav>
 
         <div class="hero-prompt" id="hero-prompt">
           <span class="hero-prompt-text">Move to light · Click or scroll to disperse</span>
@@ -236,7 +218,7 @@
         <div class="section-grid section-head reveal">
           <div class="section-index" aria-hidden="true">02</div>
           <div class="section-title-col">
-            <h2 class="section-title">ONLINE EXPERIENCE</h2>
+            <h2 class="section-title">ONLINE SIMULATION</h2>
             <p class="section-note">
               Browser edition of the physical installation. Two independent hand controls work in any combination:
               opening or clenching one hand drives growth and closing, while opening both hands scatters the bloom
@@ -251,14 +233,14 @@
             <div class="exp-cam-head">
               <span class="exp-cam-label">
                 <span class="exp-live-dot" aria-hidden="true"></span>
-                Live Stage · MediaPipe
+                Online Simulation Version
               </span>
             </div>
             <button
               type="button"
               class="exp-launch-preview"
               data-exp-open="camera"
-              aria-label="Open Mist Bloom live hand-gesture stage with webcam"
+              aria-label="Open the Mist Bloom online simulation with webcam"
             >
               <img
                 src="assets/img/experience-bloom.jpg"
@@ -269,7 +251,7 @@
                 alt="Preview of interactive purple hyacinth in Mist Bloom darkroom"
               >
               <span class="exp-launch-overlay">
-                <span class="exp-launch-pill">Open Live Stage ↗</span>
+                <span class="exp-launch-pill">Open Simulation ↗</span>
                 <span class="exp-launch-sub">Webcam or click controls · Full-screen darkroom</span>
               </span>
             </button>
@@ -458,12 +440,7 @@
               <!-- Direct TouchDesigner Project Download for Faculty / Reviewers -->
               <aside class="td-download-box" aria-label="TouchDesigner project source download">
                 <div class="td-download-info">
-                  <span class="ai-statement-label">TouchDesigner Source Package</span>
-                  <p class="td-download-title">Mist Bloom — Interactive Network &amp; Video Assets</p>
-                  <p class="td-download-meta">
-                    Includes <code>ss.toe</code> (MediaPipe + 3D particle dissolve network), forward growth clip
-                    (<code>开花1.mp4</code>), reverse closing clip (<code>闭合1.mp4</code>), and setup guide.
-                  </p>
+                  <p class="td-download-title">TouchDesigner Program</p>
                 </div>
                 <a
                   class="td-download-btn"
@@ -943,31 +920,31 @@
               <video controls playsinline preload="metadata" poster="assets/video/visitor-clip-01-poster.jpg" width="720" height="1280">
                 <source src="assets/video/visitor-clip-01.mp4" type="video/mp4">
               </video>
-              <figcaption><span class="mono-num">01</span> Full bloom in mist</figcaption>
+              <figcaption>Visitor Video 1</figcaption>
             </figure>
             <figure class="clip-item">
               <video controls playsinline preload="metadata" poster="assets/video/visitor-clip-02-poster.jpg" width="720" height="1280">
                 <source src="assets/video/visitor-clip-02.mp4" type="video/mp4">
               </video>
-              <figcaption><span class="mono-num">02</span> Particle dispersal</figcaption>
+              <figcaption>Visitor Video 2</figcaption>
             </figure>
             <figure class="clip-item">
               <video controls playsinline preload="metadata" poster="assets/video/visitor-clip-03-poster.jpg" width="720" height="1280">
                 <source src="assets/video/visitor-clip-03.mp4" type="video/mp4">
               </video>
-              <figcaption><span class="mono-num">03</span> Single-hand growth</figcaption>
+              <figcaption>Visitor Video 3</figcaption>
             </figure>
             <figure class="clip-item">
               <video controls playsinline preload="metadata" poster="assets/video/visitor-clip-04-poster.jpg" width="720" height="1280">
                 <source src="assets/video/visitor-clip-04.mp4" type="video/mp4">
               </video>
-              <figcaption><span class="mono-num">04</span> Opening from bud</figcaption>
+              <figcaption>Visitor Video 4</figcaption>
             </figure>
             <figure class="clip-item">
               <video controls playsinline preload="metadata" poster="assets/video/visitor-clip-05-poster.jpg" width="720" height="1280">
                 <source src="assets/video/visitor-clip-05.mp4" type="video/mp4">
               </video>
-              <figcaption><span class="mono-num">05</span> Full gesture cycle</figcaption>
+              <figcaption>Visitor Video 5</figcaption>
             </figure>
           </div>
         </div>
@@ -1230,7 +1207,7 @@
                 <span class="slide-num">01</span>
                 <div>
                   <h3 class="slide-title">Proposal</h3>
-                  <p class="slide-meta">Concept sketches, scattering medium imaging, research precedents &amp; schedule · 24 slides</p>
+                  <p class="slide-meta">24 slides</p>
                 </div>
               </div>
               <div class="slide-actions">
@@ -1250,7 +1227,7 @@
                 <span class="slide-num">02</span>
                 <div>
                   <h3 class="slide-title">Final Presentation</h3>
-                  <p class="slide-meta">Play guidance, TouchDesigner particle workflow, site challenges &amp; reflection · 17 slides</p>
+                  <p class="slide-meta">17 slides</p>
                 </div>
               </div>
               <div class="slide-actions">
@@ -1270,7 +1247,6 @@
                 <span class="slide-num">03</span>
                 <div>
                   <h3 class="slide-title">TouchDesigner Project Package</h3>
-                  <p class="slide-meta">Interactive network (ss.toe), forward/reverse hyacinth clips &amp; setup README</p>
                 </div>
               </div>
               <div class="slide-actions">
@@ -1383,7 +1359,7 @@
     <div class="exp-modal-backdrop" data-exp-close></div>
     <div class="exp-modal-shell">
       <header class="exp-modal-bar">
-        <span class="exp-modal-title">MIST BLOOM · ONLINE EXPERIENCE</span>
+        <span class="exp-modal-title">MIST BLOOM · ONLINE SIMULATION</span>
         <span class="exp-badge" id="exp-badge" aria-live="polite">READY · ANY COMBINATION</span>
         <button type="button" class="lightbox-btn lightbox-close" id="exp-modal-close" aria-label="Close live experience">
           <span>Close</span>
@@ -1474,8 +1450,8 @@
     </div>
   </div>
 
-  <script type="module" src="js/particles.js"></script>
-  <script type="module" src="js/experience.js?v=5"></script>
+  <script type="module" src="js/particles.js?v=6"></script>
+  <script type="module" src="js/experience.js?v=6"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

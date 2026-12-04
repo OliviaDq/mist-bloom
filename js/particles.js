@@ -873,8 +873,6 @@ async function initHero() {
 
   if (REDUCED_MOTION.matches) return;
 
-  const phaseBtns = Array.from(document.querySelectorAll('.phase-btn'));
-
   function getCounts(width, isFallback) {
     const cores = navigator.hardwareConcurrency || 4;
     if (isFallback) return { flower: width < 640 ? 2400 : 4000, mist: 0 };
@@ -955,18 +953,6 @@ async function initHero() {
   }
   readScrollTarget();
   state.progress = state.targetProgress;
-
-  // Trigger smooth scroll to any phase when clicking the right-edge rail
-  phaseBtns.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      state.bursting = false;
-      state.burst = 0;
-      const targetFrac = parseFloat(btn.dataset.phase || '0');
-      const scrollable = Math.max(hero.offsetHeight - window.innerHeight, 1);
-      window.scrollTo({ top: hero.offsetTop + targetFrac * scrollable, behavior: 'smooth' });
-    });
-  });
 
   // Trigger final "click once to disperse" ("最后按一下消散") -> shatter MIST BLOOM & enter #artwork
   function triggerFinalDisperse(originX, originY) {
@@ -1056,7 +1042,6 @@ async function initHero() {
   });
 
   // Sync HTML overlays & subtle flashlight veil
-  let lastActivePhase = -1;
   function syncOverlays(p) {
     const promptFade = 1 - smoothstep(0.02, 0.14, p);
     const promptY = (smoothstep(0.02, 0.14, p) * 14).toFixed(1);
@@ -1082,14 +1067,6 @@ async function initHero() {
     stage.style.setProperty('--light-x', `${lxPct}%`);
     stage.style.setProperty('--light-y', `${lyPct}%`);
     stage.style.setProperty('--veil-alpha', veilAlpha);
-
-    const activeIdx = p < 0.22 ? 0 : p < 0.72 ? 1 : 2;
-    if (activeIdx !== lastActivePhase) {
-      lastActivePhase = activeIdx;
-      phaseBtns.forEach((btn, idx) => {
-        btn.classList.toggle('is-active', idx === activeIdx);
-      });
-    }
   }
 
   let inView = true;

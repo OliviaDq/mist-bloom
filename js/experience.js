@@ -98,12 +98,16 @@ function classifyHand(lm) {
  *   - 2 fists          -> growth: 'close', disperse: false, card: 'close'
  *   - 1 fist           -> growth: 'close', disperse: false, card: 'close'
  */
-function resolveGesture(hands) {
+function resolveGesture(hands, gestures = []) {
   if (!hands || !hands.length) return null;
   let openCount = 0;
   let fistCount = 0;
-  for (const lm of hands) {
-    const kind = classifyHand(lm);
+  for (let i = 0; i < hands.length; i += 1) {
+    const category = gestures[i]?.[0]?.categoryName;
+    let kind = 'neutral';
+    if (category === 'Open_Palm') kind = 'open';
+    else if (category === 'Closed_Fist') kind = 'fist';
+    else if (!category || category === 'None') kind = classifyHand(hands[i]);
     if (kind === 'open') openCount += 1;
     else if (kind === 'fist') fistCount += 1;
   }
@@ -912,8 +916,8 @@ function initOnlineExperience() {
   let camStarting = false;
   let cameraRequest = 0;
   let stream = null;
-  let landmarker = null;
-  let landmarkerPromise = null;
+  let gestureRecognizer = null;
+  let gestureRecognizerPromise = null;
   let lastDetectMs = 0;
   let lastCamVideoTime = -1;
   let candidateKey = null;
@@ -932,18 +936,18 @@ function initOnlineExperience() {
     return link;
   }
 
-  function ensureLandmarker() {
-    if (landmarker) return Promise.resolve(landmarker);
-    if (landmarkerPromise) return landmarkerPromise;
+  function ensureGestureRecognizer() {
+    if (gestureRecognizer) return Promise.resolve(gestureRecognizer);
+    if (gestureRecognizerPromise) return gestureRecognizerPromise;
 
-    landmarkerPromise = (async () => {
-      const modelUrl = 'assets/vendor/mediapipe/hand_landmarker.task';
+    gestureRecognizerPromise = (async () => {
+      const modelUrl = 'assets/vendor/mediapipe/gesture_recognizer.task';
       const hints = [preloadHandAsset(modelUrl)];
       try {
         const mp = await import('../assets/vendor/mediapipe/vision_bundle.mjs');
         const vision = await mp.FilesetResolver.forVisionTasks('assets/vendor/mediapipe/wasm');
         hints.push(preloadHandAsset(vision.wasmBinaryPath));
-        landmarker = await mp.HandLandmarker.createFromOptions(vision, {
+        gestureRecognizer = await mp.GestureRecognizer.createFromOptions(vision, {
           baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
           runningMode: 'VIDEO',
           numHands: 2,
@@ -951,21 +955,21 @@ function initOnlineExperience() {
           minHandPresenceConfidence: 0.55,
           minTrackingConfidence: 0.55,
         });
-        return landmarker;
+        return gestureRecognizer;
       } finally {
         hints.forEach(link => link.remove());
       }
     })().catch((err) => {
-      landmarkerPromise = null;
+      gestureRecognizerPromise = null;
       throw err;
     });
-    return landmarkerPromise;
+    return gestureRecognizerPromise;
   }
 
   function warmHandTracking() {
     const connection = navigator.connection;
     if (connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType)) return;
-    ensureLandmarker().catch(() => {}); // An explicit camera start can retry.
+    ensureGestureRecognizer().catch(() => {}); // An explicit camera start can retry.
   }
 
   const expSection = document.getElementById('experience');
@@ -1035,14 +1039,14 @@ function initOnlineExperience() {
     setStatus('STARTING CAMERA', 'Requesting webcam access...');
 
     // Kick off model load in parallel (or reuse in-flight background warmup) without blocking webcam display!
-    const modelReady = ensureLandmarker().catch(() => null);
+    const modelReady = ensureGestureRecognizer().catch(() => null);
 
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: 'user',
-          width: { ideal: 320 },
-          height: { ideal: 240 },
+          width: { ideal: 640 },
+          height: { ideal: 480 },
           frameRate: { ideal: 24, max: 30 },
         },
         audio: false,
@@ -1070,7 +1074,7 @@ function initOnlineExperience() {
       setNotice('');
       updateCamButton();
 
-      if (!landmarker) {
+      if (!gestureRecognizer) {
         setStatus('LOADING HAND MODEL...', 'Camera live — loading hand model (first visit ~10 MB)...');
       }
       const tracker = await modelReady;
@@ -1149,7 +1153,7 @@ function initOnlineExperience() {
 
     if (
       camActive &&
-      landmarker &&
+      gestureRecognizer &&
       camVideo &&
       camVideo.readyState >= 2 &&
       ts - lastDetectMs >= DETECT_INTERVAL_MS &&
@@ -1158,13 +1162,11 @@ function initOnlineExperience() {
       lastDetectMs = ts;
       lastCamVideoTime = camVideo.currentTime;
       try {
-        const res = landmarker.detectForVideo(camVideo, ts);
+        const res = gestureRecognizer.recognizeForVideo(camVideo, ts);
         const hands = res?.landmarks || [];
         drawSkeleton(hands);
 
         if (hands.length > 0) {
-          emptyFrames = 0;
-          manualHold = false;
           let cx = 0;
           let cy = 0;
           for (const lm of hands) {
@@ -1176,20 +1178,22 @@ function initOnlineExperience() {
           state.handLightActive = true;
           state.targetLightX = clamp(cx * 2 - 1, -1, 1) * state.aspect;
           state.targetLightY = clamp(1 - cy * 2, -1, 1);
+        }
 
-          const detected = resolveGesture(hands);
-          if (detected) {
-            if (detected.key === candidateKey) {
-              candidateFrames += 1;
-              // Apply ONCE per gesture change — never spam-seek while holding the same gesture!
-              if (candidateFrames >= 3 && appliedWebcamKey !== detected.key) {
-                appliedWebcamKey = detected.key;
-                applyChannels({ ...detected, fromClick: false });
-              }
-            } else {
-              candidateKey = detected.key;
-              candidateFrames = 1;
+        const detected = resolveGesture(hands, res?.gestures);
+        if (detected) {
+          emptyFrames = 0;
+          manualHold = false;
+          if (detected.key === candidateKey) {
+            candidateFrames += 1;
+            // Apply once per gesture change to avoid repeated video seeking.
+            if (candidateFrames >= 3 && appliedWebcamKey !== detected.key) {
+              appliedWebcamKey = detected.key;
+              applyChannels({ ...detected, fromClick: false });
             }
+          } else {
+            candidateKey = detected.key;
+            candidateFrames = 1;
           }
         } else {
           candidateKey = null;
@@ -1198,7 +1202,7 @@ function initOnlineExperience() {
           // 5-frame (~360ms) grace period prevents brief tracking drops from strobing UI or playback
           if (emptyFrames >= 5) {
             appliedWebcamKey = '';
-            state.handLightActive = false;
+            if (!hands.length) state.handLightActive = false;
             if (!manualHold && openVideo && closeVideo) {
               if (!openVideo.paused) {
                 openVideo.pause();
