@@ -673,6 +673,7 @@ function initOnlineExperience() {
   let isFallback = false;
 
   let isOpen = false;
+  let modalOpening = 0;
   let returnFocusEl = null;
   let bloomProgress = 0; // 0 = bud, 1 = full bloom
   let growthChannel = 'idle'; // 'idle' | 'grow' | 'close'
@@ -802,7 +803,6 @@ function initOnlineExperience() {
         renderer = new ExperienceCanvas2DRenderer(canvas, budLoaded);
       }
       initialized = true;
-      rebuildStage();
     })();
     return initPromise;
   }
@@ -910,6 +910,7 @@ function initOnlineExperience() {
   // Webcam + Self-Hosted MediaPipe (~14 Hz throttled, CPU XNNPACK to prevent WebGL GPU contention/flicker)
   let camActive = false;
   let camStarting = false;
+  let cameraRequest = 0;
   let stream = null;
   let landmarker = null;
   let landmarkerPromise = null;
@@ -920,26 +921,40 @@ function initOnlineExperience() {
   let emptyFrames = 0;
   const DETECT_INTERVAL_MS = 72;
 
+  // Match the SDK's same-origin fetches so it consumes the in-flight responses.
+  function preloadHandAsset(url) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'fetch';
+    link.crossOrigin = 'anonymous';
+    link.href = url;
+    document.head.appendChild(link);
+    return link;
+  }
+
   function ensureLandmarker() {
     if (landmarker) return Promise.resolve(landmarker);
     if (landmarkerPromise) return landmarkerPromise;
 
     landmarkerPromise = (async () => {
-      const mp = await import('../assets/vendor/mediapipe/vision_bundle.mjs');
-      const vision = await mp.FilesetResolver.forVisionTasks('assets/vendor/mediapipe/wasm');
-      // CPU (WASM SIMD XNNPACK) avoids multi-context WebGL GPU stalls/flicker & skips 3-5s GPU shader compile!
-      landmarker = await mp.HandLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath: 'assets/vendor/mediapipe/hand_landmarker.task',
-          delegate: 'CPU',
-        },
-        runningMode: 'VIDEO',
-        numHands: 2,
-        minHandDetectionConfidence: 0.55,
-        minHandPresenceConfidence: 0.55,
-        minTrackingConfidence: 0.55,
-      });
-      return landmarker;
+      const modelUrl = 'assets/vendor/mediapipe/hand_landmarker.task';
+      const hints = [preloadHandAsset(modelUrl)];
+      try {
+        const mp = await import('../assets/vendor/mediapipe/vision_bundle.mjs');
+        const vision = await mp.FilesetResolver.forVisionTasks('assets/vendor/mediapipe/wasm');
+        hints.push(preloadHandAsset(vision.wasmBinaryPath));
+        landmarker = await mp.HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
+          runningMode: 'VIDEO',
+          numHands: 2,
+          minHandDetectionConfidence: 0.55,
+          minHandPresenceConfidence: 0.55,
+          minTrackingConfidence: 0.55,
+        });
+        return landmarker;
+      } finally {
+        hints.forEach(link => link.remove());
+      }
     })().catch((err) => {
       landmarkerPromise = null;
       throw err;
@@ -947,19 +962,10 @@ function initOnlineExperience() {
     return landmarkerPromise;
   }
 
-  // Quietly pre-warm WASM + model once visitor scrolls near #experience or hovers launch card
-  let warmupScheduled = false;
-  function scheduleWarmup() {
-    if (warmupScheduled || landmarker || landmarkerPromise) return;
-    warmupScheduled = true;
-    const run = () => {
-      ensureLandmarker().catch(() => {});
-    };
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(run, { timeout: 2500 });
-    } else {
-      window.setTimeout(run, 400);
-    }
+  function warmHandTracking() {
+    const connection = navigator.connection;
+    if (connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType)) return;
+    ensureLandmarker().catch(() => {}); // An explicit camera start can retry.
   }
 
   const expSection = document.getElementById('experience');
@@ -967,16 +973,18 @@ function initOnlineExperience() {
     const warmObs = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          scheduleWarmup();
+          warmHandTracking();
           warmObs.disconnect();
         }
       },
-      { rootMargin: '650px 0px', threshold: 0 }
+      { rootMargin: '1200px 0px', threshold: 0 }
     );
     warmObs.observe(expSection);
   }
-  openTriggers.forEach((btn) => {
-    btn.addEventListener('pointerenter', scheduleWarmup, { once: true, passive: true });
+  document.querySelectorAll('a[href="#experience"], [data-exp-open="camera"]').forEach((el) => {
+    for (const event of ['pointerenter', 'focus', 'pointerdown']) {
+      el.addEventListener(event, warmHandTracking, { once: true, passive: true });
+    }
   });
 
   function drawSkeleton(hands) {
@@ -1021,12 +1029,13 @@ function initOnlineExperience() {
     }
 
     camStarting = true;
+    const request = ++cameraRequest;
     updateCamButton();
     setNotice('Opening webcam...');
     setStatus('STARTING CAMERA', 'Requesting webcam access...');
 
     // Kick off model load in parallel (or reuse in-flight background warmup) without blocking webcam display!
-    const modelReady = ensureLandmarker();
+    const modelReady = ensureLandmarker().catch(() => null);
 
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -1039,7 +1048,7 @@ function initOnlineExperience() {
         audio: false,
       });
 
-      if (!camStarting || !isOpen) {
+      if (request !== cameraRequest) {
         mediaStream.getTracks().forEach((t) => t.stop());
         return;
       }
@@ -1057,26 +1066,19 @@ function initOnlineExperience() {
         camVideo.srcObject = stream;
         await camVideo.play().catch(() => {});
       }
+      if (request !== cameraRequest) return;
       setNotice('');
       updateCamButton();
 
-      if (landmarker) {
-        setStatus('CAMERA LIVE · SHOW HANDS', 'Show your hands in any combination');
-      } else {
+      if (!landmarker) {
         setStatus('LOADING HAND MODEL...', 'Camera live — loading hand model (first visit ~10 MB)...');
-        modelReady
-          .then(() => {
-            if (camActive && isOpen) {
-              setStatus('CAMERA LIVE · SHOW HANDS', 'Show your hands in any combination');
-            }
-          })
-          .catch(() => {
-            if (camActive && isOpen) {
-              setStatus('MODEL FAILED · USE BUTTONS', 'Hand model failed to load — click combinations below');
-            }
-          });
       }
+      const tracker = await modelReady;
+      if (request !== cameraRequest) return;
+      if (tracker) setStatus('CAMERA LIVE · SHOW HANDS', 'Show your hands in any combination');
+      else setStatus('MODEL FAILED · USE BUTTONS', 'Hand model failed to load — click combinations below');
     } catch {
+      if (request !== cameraRequest) return;
       camStarting = false;
       camActive = false;
       updateCamButton();
@@ -1086,6 +1088,7 @@ function initOnlineExperience() {
   }
 
   function stopCamera() {
+    ++cameraRequest;
     camStarting = false;
     camActive = false;
     state.handLightActive = false;
@@ -1251,6 +1254,7 @@ function initOnlineExperience() {
 
   // Modal Open / Close lifecycle
   async function openModal(mode, triggerEl) {
+    const opening = ++modalOpening;
     returnFocusEl = triggerEl || document.activeElement;
     isOpen = true;
     modal.hidden = false;
@@ -1259,14 +1263,13 @@ function initOnlineExperience() {
     setStatus('READY · ANY COMBINATION', 'Show your hands or click any combination below');
     updateCamButton();
 
+    if (mode === 'camera') startCamera();
     await ensureStageReady();
-    if (!isOpen) return;
+    if (!isOpen || opening !== modalOpening) return;
     rebuildStage();
     startLoop();
 
-    if (mode === 'camera') {
-      startCamera();
-    } else if (CARD_PRESETS[mode]) {
+    if (CARD_PRESETS[mode]) {
       manualHold = true;
       applyChannels({ ...CARD_PRESETS[mode], card: mode, fromClick: true });
     }
