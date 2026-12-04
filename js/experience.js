@@ -1,14 +1,20 @@
 /**
- * Mist Bloom — Online Experience Version (Dedicated Low-Latency Interactive Stage)
+ * Mist Bloom — Online Experience Version (Free-Combination 2-Channel Gesture Engine)
  *
- * Mirrors the physical TouchDesigner installation right in the browser:
- *   - Uses native forward playback of two lightweight H.264 clips:
- *       * assets/video/hyacinth-open.mp4  (bud -> full bloom)
- *       * assets/video/hyacinth-close.mp4 (full bloom -> bud)
- *     Eliminates reverse currentTime seeking completely so Step 04 closing is silky smooth.
- *   - Throttles self-hosted MediaPipe Hand Landmarker inference to ~15 Hz on a 320x240 stream
- *     with 2-frame debounce and change-only WebGL2 video texture uploads for zero stutter.
- *   - All 4 Interactive Gesture Guide cards double as live state highlights and 1-click triggers.
+ * Mirrors the physical TouchDesigner installation's exact two-branch CHOP architecture:
+ *   - Channel A (Growth / Closing):
+ *       * At least 1 open palm  -> Grow forward smoothly (assets/video/hyacinth-open.mp4)
+ *       * Only fist(s) (1 or 2) -> Retract / close smoothly (assets/video/hyacinth-close.mp4)
+ *   - Channel B (Mist Dispersal / Reassembly):
+ *       * 2 open palms          -> Disperse into swirling WebGL2 mist particles
+ *       * Any other hand state  -> Reassemble particles onto the flower
+ *
+ * Every hand combination works freely in any order:
+ *   - 1 open hand        -> Grow + Solid
+ *   - 1 fist             -> Close + Reassemble
+ *   - 2 open hands       -> Grow + Disperse simultaneously
+ *   - 1 open + 1 fist    -> Grow + Reassemble
+ *   - 2 fists            -> Close + Reassemble
  */
 
 const HAND_CONNECTIONS = [
@@ -20,26 +26,30 @@ const HAND_CONNECTIONS = [
   [0, 17],
 ];
 
-const STEP_META = {
-  idle: {
-    badge: 'READY · SHOW HANDS OR CLICK A STEP',
-    status: 'Enable camera or click Steps 01–04 to interact',
+const CARD_PRESETS = {
+  grow: {
+    growth: 'grow',
+    disperse: false,
+    badge: '1 OPEN · GROWING',
+    status: '1 open hand — growing forward',
   },
-  step1: {
-    badge: 'STEP 01 · GROWING',
-    status: '1 open hand — hyacinth growing',
+  disperse: {
+    growth: 'grow',
+    disperse: true,
+    badge: '2 OPEN · GROWING + DISPERSING',
+    status: '2 open hands — growing & dispersing into mist',
   },
-  step2: {
-    badge: 'STEP 02 · DISPERSING INTO MIST',
-    status: '2 open hands — flower dissolving into mist',
+  reassemble: {
+    growth: 'grow',
+    disperse: false,
+    badge: '1 FIST + 1 OPEN · GROWING + REASSEMBLING',
+    status: '1 fist + 1 open — reassembling & growing',
   },
-  step3: {
-    badge: 'STEP 03 · RESTORING FULL BLOOM',
-    status: '1 fist + 1 open — restoring full bloom',
-  },
-  step4: {
-    badge: 'STEP 04 · RETURNING TO BUD',
-    status: '2 fists — closing smoothly to bud',
+  close: {
+    growth: 'close',
+    disperse: false,
+    badge: 'FIST · CLOSING + REASSEMBLING',
+    status: 'Fist — reassembling & retracting to bud',
   },
 };
 
@@ -56,27 +66,39 @@ function dist2(a, b) {
 /** Classify 21 hand landmarks as 'open', 'fist', or 'neutral'. */
 function classifyHand(lm) {
   const wrist = lm[0];
-  let extended = 0;
+  let openFingers = 0;
+  let curledFingers = 0;
+  // Index, middle, ring, pinky: [mcp, pip, tip]
   const fingers = [
-    [6, 8],
-    [10, 12],
-    [14, 16],
-    [18, 20],
+    [5, 6, 8],
+    [9, 10, 12],
+    [13, 14, 16],
+    [17, 18, 20],
   ];
-  for (const [pipIdx, tipIdx] of fingers) {
-    if (dist2(lm[tipIdx], wrist) > dist2(lm[pipIdx], wrist) * 1.12) {
-      extended += 1;
+  for (const [mcpIdx, pipIdx, tipIdx] of fingers) {
+    const tipDist = dist2(lm[tipIdx], wrist);
+    const pipDist = dist2(lm[pipIdx], wrist);
+    const mcpDist = dist2(lm[mcpIdx], wrist);
+    if (tipDist > pipDist * 1.12) {
+      openFingers += 1;
+    } else if (tipDist < pipDist * 1.04 || tipDist < mcpDist * 1.18) {
+      curledFingers += 1;
     }
   }
-  if (dist2(lm[4], lm[17]) > dist2(lm[3], lm[17]) * 1.07) {
-    extended += 1;
-  }
-  if (extended >= 3) return 'open';
-  if (extended <= 1) return 'fist';
+  if (openFingers >= 3) return 'open';
+  if (curledFingers >= 3) return 'fist';
   return 'neutral';
 }
 
-function resolveStep(hands) {
+/**
+ * Evaluate both orthogonal channels from any 1- or 2-hand combination:
+ *   - 2 open hands     -> growth: 'grow',  disperse: true,  card: 'disperse'
+ *   - 1 open + 1 fist  -> growth: 'grow',  disperse: false, card: 'reassemble'
+ *   - 1 open hand      -> growth: 'grow',  disperse: false, card: 'grow'
+ *   - 2 fists          -> growth: 'close', disperse: false, card: 'close'
+ *   - 1 fist           -> growth: 'close', disperse: false, card: 'close'
+ */
+function resolveGesture(hands) {
   if (!hands || !hands.length) return null;
   let openCount = 0;
   let fistCount = 0;
@@ -85,11 +107,56 @@ function resolveStep(hands) {
     if (kind === 'open') openCount += 1;
     else if (kind === 'fist') fistCount += 1;
   }
-  if (openCount >= 2) return 'step2';
-  if (openCount >= 1 && fistCount >= 1) return 'step3';
-  if (fistCount >= 2) return 'step4';
-  if (openCount === 1 && fistCount === 0) return 'step1';
-  return null;
+  if (openCount === 0 && fistCount === 0) return null;
+
+  if (openCount >= 2) {
+    return {
+      key: '2open',
+      card: 'disperse',
+      growth: 'grow',
+      disperse: true,
+      badge: '2 OPEN · GROWING + DISPERSING',
+      status: '2 open hands — growing & dispersing into mist',
+    };
+  }
+  if (openCount >= 1 && fistCount >= 1) {
+    return {
+      key: '1open1fist',
+      card: 'reassemble',
+      growth: 'grow',
+      disperse: false,
+      badge: '1 FIST + 1 OPEN · GROWING + REASSEMBLING',
+      status: '1 fist + 1 open — reassembling & growing',
+    };
+  }
+  if (openCount === 1) {
+    return {
+      key: '1open',
+      card: 'grow',
+      growth: 'grow',
+      disperse: false,
+      badge: '1 OPEN · GROWING',
+      status: '1 open hand — growing forward',
+    };
+  }
+  if (fistCount >= 2) {
+    return {
+      key: '2fist',
+      card: 'close',
+      growth: 'close',
+      disperse: false,
+      badge: '2 FISTS · CLOSING + REASSEMBLING',
+      status: '2 fists — reassembling & closing to bud',
+    };
+  }
+  return {
+    key: '1fist',
+    card: 'close',
+    growth: 'close',
+    disperse: false,
+    badge: '1 FIST · CLOSING',
+    status: '1 fist — closing smoothly to bud',
+  };
 }
 
 function loadImage(src) {
@@ -314,7 +381,6 @@ function createProgram(gl, vsSrc, fsSrc) {
 }
 
 function computeFlowerRect(aspect) {
-  // Match 3:4 portrait video ratio (720x960) cleanly centered in the darkroom stage
   const imgAspect = 720 / 960;
   let h = 1.72;
   let w = h * imgAspect;
@@ -359,7 +425,6 @@ function sampleFlowerParticles(img, flowerCount, mistCount, aspect, rect) {
   const total = mistCount + flowerCount;
   const data = new Float32Array(total * stride);
 
-  // Ambient mist motes
   for (let i = 0; i < mistCount; i++) {
     const o = i * stride;
     data[o + 0] = (rand() * 2 - 1) * aspect * 1.15;
@@ -373,7 +438,6 @@ function sampleFlowerParticles(img, flowerCount, mistCount, aspect, rect) {
     data[o + 8] = -(0.2 + rand() * 0.8);
   }
 
-  // Hyacinth flower particles sampled directly from the full-bloom video frame
   const nCand = candidates.length || 1;
   for (let i = 0; i < flowerCount; i++) {
     const o = (mistCount + i) * stride;
@@ -495,7 +559,6 @@ class ExperienceWebGLRenderer {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    // 1) Background rising mist
     gl.useProgram(this.partProg);
     gl.uniform1f(this.pu.disperse, state.disperse);
     gl.uniform1f(this.pu.time, state.time);
@@ -508,7 +571,6 @@ class ExperienceWebGLRenderer {
     if (this.mistCount > 0) gl.drawArrays(gl.POINTS, 0, this.mistCount);
     gl.bindVertexArray(null);
 
-    // 2) Crisp black-keyed flower video (upload GPU texture ONLY when video frame changed!)
     if (state.disperse < 0.72) {
       gl.useProgram(this.quadProg);
       gl.activeTexture(gl.TEXTURE0);
@@ -536,7 +598,6 @@ class ExperienceWebGLRenderer {
       gl.bindVertexArray(null);
     }
 
-    // 3) Dissolving hyacinth particles
     if (state.disperse > 0.004) {
       gl.useProgram(this.partProg);
       gl.bindVertexArray(this.partVao);
@@ -586,7 +647,7 @@ class ExperienceCanvas2DRenderer {
 }
 
 /* ==========================================================================
-   Main Online Experience Controller
+   Main Online Experience Controller (2 Independent Channels)
    ========================================================================== */
 async function initOnlineExperience() {
   const section = document.getElementById('experience');
@@ -598,7 +659,7 @@ async function initOnlineExperience() {
   const skelCanvas = document.getElementById('exp-skeleton');
   const camNotice = document.getElementById('exp-cam-notice');
   const camStatus = document.getElementById('exp-status');
-  const stepCards = Array.from(document.querySelectorAll('[data-exp-step]'));
+  const gestureCards = Array.from(document.querySelectorAll('[data-exp-gesture]'));
 
   if (!section || !stageBox || !canvas) return;
 
@@ -617,14 +678,14 @@ async function initOnlineExperience() {
 
   let activeVideo = openVideo;
   let bloomProgress = 0; // 0 = bud, 1 = full bloom
-  let currentStep = 'idle';
+  let growthChannel = 'idle'; // 'idle' | 'grow' | 'close'
+  let activeCard = '';
   let manualHold = false;
 
-  // Initialize at bud frame (t = 0.04s)
   openVideo.addEventListener(
     'loadedmetadata',
     () => {
-      if (currentStep === 'idle') {
+      if (growthChannel === 'idle') {
         openVideo.currentTime = 0.04;
       }
     },
@@ -633,7 +694,6 @@ async function initOnlineExperience() {
   openVideo.load();
   closeVideo.load();
 
-  // Load matched full-bloom reference frame for pixel-accurate particle sampling
   const posterImg = await loadImage('assets/img/experience-bloom.jpg');
 
   let renderer;
@@ -683,16 +743,15 @@ async function initOnlineExperience() {
     resizeTimer = window.setTimeout(rebuildStage, 180);
   });
 
-  // UI helpers
-  function setStatus(stepKey, overrideText) {
-    const meta = STEP_META[stepKey] || STEP_META.idle;
-    if (badgeEl) badgeEl.textContent = meta.badge;
-    if (camStatus) camStatus.textContent = overrideText || meta.status;
+  function setStatus(badgeText, statusText) {
+    if (badgeEl && badgeText) badgeEl.textContent = badgeText;
+    if (camStatus && statusText) camStatus.textContent = statusText;
   }
 
-  function highlightStep(stepKey) {
-    stepCards.forEach((card) => {
-      const active = card.dataset.expStep === stepKey;
+  function highlightCard(cardKey) {
+    activeCard = cardKey;
+    gestureCards.forEach((card) => {
+      const active = card.dataset.expGesture === cardKey;
       card.classList.toggle('is-active', active);
       card.setAttribute('aria-pressed', String(active));
     });
@@ -718,128 +777,127 @@ async function initOnlineExperience() {
 
   openVideo.addEventListener('ended', () => {
     bloomProgress = 1;
-    if (currentStep === 'step1') {
-      setStatus('step1', 'Full bloom — raise 2 open hands to disperse');
+    if (growthChannel === 'grow') {
+      if (state.disperseTarget > 0.5) {
+        setStatus('FULL BLOOM · DISPERSED', 'Full bloom dispersed — clench one fist to reassemble');
+      } else {
+        setStatus('FULL BLOOM', 'Full bloom — open both hands to disperse or clench a fist to close');
+      }
     }
   });
 
   closeVideo.addEventListener('ended', () => {
     bloomProgress = 0;
-    if (currentStep === 'step4') {
-      setStatus('step4', 'Returned to bud — raise 1 open hand to grow');
+    if (growthChannel === 'close') {
+      setStatus('BUD · CLOSED', 'Returned to bud — open one hand to grow');
     }
   });
 
-  function applyStep(step, fromClick = false) {
+  /**
+   * Drive both channels independently so ANY combination works seamlessly:
+   *   - growth: 'grow' (play openVideo forward) | 'close' (play closeVideo forward)
+   *   - disperse: true (disperse into mist) | false (reassemble)
+   */
+  function applyChannels({ growth, disperse, card, badge, status, fromClick = false }) {
     syncProgressFromVideo();
+    highlightCard(card);
+    setStatus(badge, status);
 
-    if (currentStep === step) {
-      if (step === 'step1') {
-        activeVideo = openVideo;
-        closeVideo.pause();
-        if (fromClick && bloomProgress >= 0.96) {
+    // Channel B: Mist dispersal / reassembly (always updates immediately!)
+    state.disperseTarget = disperse ? 1 : 0;
+
+    // Channel A: Growth / Closing (runs in parallel with Channel B!)
+    if (growth === 'grow') {
+      const wasGrowing = growthChannel === 'grow';
+      growthChannel = 'grow';
+      closeVideo.pause();
+      activeVideo = openVideo;
+
+      const startGrow = () => {
+        if (growthChannel !== 'grow') return;
+        const dur = openVideo.duration || 2.9;
+        // On direct card click of 'grow' while already full bloom, replay from bud for instant feedback
+        if (fromClick && card === 'grow' && bloomProgress >= 0.96) {
           bloomProgress = 0;
-          if (openVideo.readyState >= 1) openVideo.currentTime = 0.03;
-        }
-        if (openVideo.paused && bloomProgress < 0.98) {
+          openVideo.currentTime = 0.03;
           openVideo.playbackRate = 0.85;
           openVideo.play().catch(() => {});
-          setStatus('step1');
+          return;
         }
-      } else if (step === 'step4') {
-        activeVideo = closeVideo;
-        openVideo.pause();
-        if (fromClick && bloomProgress <= 0.04) {
-          bloomProgress = 1;
-          if (closeVideo.readyState >= 1) closeVideo.currentTime = 0.03;
+        if (bloomProgress >= 0.96) {
+          openVideo.pause();
+          openVideo.currentTime = Math.max(0, dur - 0.04);
+          return;
         }
-        if (closeVideo.paused && bloomProgress > 0.02) {
-          closeVideo.playbackRate = 0.85;
-          closeVideo.play().catch(() => {});
-          setStatus('step4');
-        }
-      }
-      return;
-    }
-
-    currentStep = step;
-    highlightStep(step);
-    setStatus(step);
-
-    if (step === 'step1') {
-      // One open hand -> smooth native forward growth
-      state.disperseTarget = 0;
-      closeVideo.pause();
-      activeVideo = openVideo;
-      const startOpen = () => {
-        if (currentStep !== 'step1') return;
-        const dur = openVideo.duration || 2.9;
-        const targetT = bloomProgress >= 0.96 ? 0.03 : clamp(bloomProgress * dur, 0.03, Math.max(0.03, dur - 0.05));
-        openVideo.currentTime = targetT;
-        openVideo.playbackRate = 0.85;
-        openVideo.play().catch(() => {});
-      };
-      if (openVideo.readyState >= 1) startOpen();
-      else openVideo.addEventListener('loadedmetadata', startOpen, { once: true });
-    } else if (step === 'step2') {
-      // Two open hands -> dissolve smoothly into swirling mist particles
-      state.disperseTarget = 1;
-      openVideo.pause();
-      closeVideo.pause();
-    } else if (step === 'step3') {
-      // One fist + one open -> reassemble cleanly into full bloom
-      state.disperseTarget = 0;
-      closeVideo.pause();
-      activeVideo = openVideo;
-      bloomProgress = 1;
-      const jumpBloom = () => {
-        if (currentStep !== 'step3') return;
-        openVideo.pause();
-        if (openVideo.duration && isFinite(openVideo.duration)) {
-          openVideo.currentTime = Math.max(0, openVideo.duration - 0.05);
+        if (!wasGrowing || openVideo.paused) {
+          const targetT = clamp(bloomProgress * dur, 0.03, Math.max(0.03, dur - 0.05));
+          if (Math.abs(openVideo.currentTime - targetT) > 0.08) {
+            openVideo.currentTime = targetT;
+          }
+          openVideo.playbackRate = 0.85;
+          openVideo.play().catch(() => {});
         }
       };
-      if (openVideo.readyState >= 1) jumpBloom();
-      else openVideo.addEventListener('loadedmetadata', jumpBloom, { once: true });
-    } else if (step === 'step4') {
-      // Both fists -> smooth native forward playback of pre-reversed closing clip (ZERO seek lag!)
-      state.disperseTarget = 0;
+      if (openVideo.readyState >= 1) startGrow();
+      else openVideo.addEventListener('loadedmetadata', startGrow, { once: true });
+    } else if (growth === 'close') {
+      const wasClosing = growthChannel === 'close';
+      growthChannel = 'close';
       openVideo.pause();
       activeVideo = closeVideo;
+
       const startClose = () => {
-        if (currentStep !== 'step4') return;
+        if (growthChannel !== 'close') return;
         const dur = closeVideo.duration || 2.9;
-        const fromBloom = bloomProgress <= 0.04 ? 1 : bloomProgress;
-        const targetT = clamp((1 - fromBloom) * dur, 0.02, Math.max(0.02, dur - 0.05));
-        closeVideo.currentTime = targetT;
-        closeVideo.playbackRate = 0.85;
-        closeVideo.play().catch(() => {});
+        // On direct card click of 'close' while already at bud, replay closing from full bloom
+        if (fromClick && bloomProgress <= 0.04) {
+          bloomProgress = 1;
+          closeVideo.currentTime = 0.02;
+          closeVideo.playbackRate = 0.85;
+          closeVideo.play().catch(() => {});
+          return;
+        }
+        if (bloomProgress <= 0.04) {
+          closeVideo.pause();
+          closeVideo.currentTime = Math.max(0, dur - 0.04);
+          setStatus('BUD · CLOSED', 'Returned to bud — open one hand to grow');
+          return;
+        }
+        if (!wasClosing || closeVideo.paused) {
+          const targetT = clamp((1 - bloomProgress) * dur, 0.02, Math.max(0.02, dur - 0.05));
+          if (Math.abs(closeVideo.currentTime - targetT) > 0.08) {
+            closeVideo.currentTime = targetT;
+          }
+          closeVideo.playbackRate = 0.85;
+          closeVideo.play().catch(() => {});
+        }
       };
       if (closeVideo.readyState >= 1) startClose();
       else closeVideo.addEventListener('loadedmetadata', startClose, { once: true });
     }
   }
 
-  // Click any of the 4 Interactive Gesture Guide cards directly to test or preview
-  stepCards.forEach((card) => {
-    card.addEventListener('click', () => {
-      const step = card.dataset.expStep;
-      if (!step) return;
+  // Click any gesture combination card directly in any order
+  gestureCards.forEach((cardEl) => {
+    cardEl.addEventListener('click', () => {
+      const key = cardEl.dataset.expGesture;
+      const preset = CARD_PRESETS[key];
+      if (!preset) return;
       manualHold = true;
-      applyStep(step, true);
+      applyChannels({ ...preset, card: key, fromClick: true });
     });
   });
 
-  // Webcam + Self-Hosted MediaPipe Hand Landmarker (opt-in on click, 15 Hz throttled)
+  // Webcam + Self-Hosted MediaPipe Hand Landmarker (~15 Hz throttled)
   let camActive = false;
   let camStarting = false;
   let stream = null;
   let landmarker = null;
   let lastDetectMs = 0;
   let lastCamVideoTime = -1;
-  let candidateStep = null;
+  let candidateKey = null;
   let candidateFrames = 0;
-  const DETECT_INTERVAL_MS = 66; // ~15 Hz: snappy & low CPU/GPU load
+  const DETECT_INTERVAL_MS = 66;
 
   async function ensureLandmarker() {
     if (landmarker) return landmarker;
@@ -909,15 +967,15 @@ async function initOnlineExperience() {
   async function startCamera() {
     if (camActive || camStarting) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setNotice('Camera unavailable — click Steps 01–04 on the right');
-      setStatus(currentStep, 'Click Steps 01–04 to preview each gesture');
+      setNotice('Camera unavailable — click any gesture card on the right');
+      setStatus('SIMULATION READY', 'Click any gesture combination on the right');
       return;
     }
 
     camStarting = true;
     updateCamButton();
     setNotice('Starting webcam & hand tracking...');
-    setStatus(currentStep, 'Loading MediaPipe hand model...');
+    setStatus('LOADING MEDIAPIPE', 'Loading hand tracking model...');
 
     try {
       const [mediaStream] = await Promise.all([
@@ -943,7 +1001,7 @@ async function initOnlineExperience() {
       camStarting = false;
       manualHold = false;
       lastCamVideoTime = -1;
-      candidateStep = null;
+      candidateKey = null;
       candidateFrames = 0;
 
       if (camVideo) {
@@ -951,14 +1009,14 @@ async function initOnlineExperience() {
         await camVideo.play().catch(() => {});
       }
       setNotice('');
-      setStatus(currentStep, 'Show your hands to the camera');
+      setStatus('CAMERA LIVE · SHOW HANDS', 'Show your hands in any combination');
       updateCamButton();
     } catch {
       camStarting = false;
       camActive = false;
       updateCamButton();
-      setNotice('Camera permission declined — click Steps 01–04 on the right');
-      setStatus(currentStep, 'Click Steps 01–04 to preview each gesture');
+      setNotice('Camera permission declined — click any gesture card on the right');
+      setStatus('SIMULATION READY', 'Click any gesture combination on the right');
     }
   }
 
@@ -975,7 +1033,7 @@ async function initOnlineExperience() {
       camVideo.srcObject = null;
     }
     drawSkeleton([]);
-    setNotice('Camera off — click Start Camera or any step on the right');
+    setNotice('Camera off — click Start Camera or any gesture on the right');
     updateCamButton();
   }
 
@@ -1051,30 +1109,37 @@ async function initOnlineExperience() {
           state.targetLightX = clamp(cx * 2 - 1, -1, 1) * state.aspect;
           state.targetLightY = clamp(1 - cy * 2, -1, 1);
 
-          const detected = resolveStep(hands);
+          const detected = resolveGesture(hands);
           if (detected) {
-            if (detected === candidateStep) {
+            if (detected.key === candidateKey) {
               candidateFrames += 1;
               if (candidateFrames >= 2) {
-                applyStep(detected, false);
+                applyChannels({ ...detected, fromClick: false });
               }
             } else {
-              candidateStep = detected;
+              candidateKey = detected.key;
               candidateFrames = 1;
             }
           }
         } else {
-          candidateStep = null;
+          candidateKey = null;
           candidateFrames = 0;
           state.handLightActive = false;
-          if (!manualHold && !openVideo.paused && currentStep === 'step1') {
-            openVideo.pause();
-            syncProgressFromVideo();
-            setStatus('step1', 'Paused — raise 1 open hand to keep growing');
-          } else if (!manualHold && !closeVideo.paused && currentStep === 'step4') {
-            closeVideo.pause();
-            syncProgressFromVideo();
-            setStatus('step4', 'Paused — make both fists to keep closing');
+          if (!manualHold) {
+            // Pause growth/closing right where it is when hands leave camera view
+            if (!openVideo.paused) {
+              openVideo.pause();
+              syncProgressFromVideo();
+            }
+            if (!closeVideo.paused) {
+              closeVideo.pause();
+              syncProgressFromVideo();
+            }
+            if (growthChannel !== 'idle') {
+              growthChannel = 'idle';
+              setStatus('PAUSED · SHOW HANDS', 'Show your hands in any combination');
+              if (activeCard) highlightCard('');
+            }
           }
         }
       } catch {
@@ -1082,12 +1147,10 @@ async function initOnlineExperience() {
       }
     }
 
-    // 2) Keep logical growth progress synced while clips play
     if (!openVideo.paused || !closeVideo.paused) {
       syncProgressFromVideo();
     }
 
-    // 3) Smooth spotlight sweep when idle
     if (!state.handLightActive && !pointerHovering) {
       state.targetLightX = Math.sin(state.time * 0.45) * 0.22;
       state.targetLightY = 0.08 + Math.cos(state.time * 0.6) * 0.12;
@@ -1096,11 +1159,9 @@ async function initOnlineExperience() {
     state.lightX += (state.targetLightX - state.lightX) * lerp;
     state.lightY += (state.targetLightY - state.lightY) * lerp;
 
-    // 4) Smooth particle dispersal blend
     const diff = state.disperseTarget - state.disperse;
     state.disperse += Math.abs(diff) < 0.002 ? diff : diff * Math.min(dt * 4.2, 0.18);
 
-    // Subtle veil halo sync
     const lxPct = clamp(((state.lightX / Math.max(state.aspect, 0.5)) * 0.5 + 0.5) * 100, 15, 85).toFixed(1);
     const lyPct = clamp((0.5 - state.lightY * 0.5) * 100, 15, 85).toFixed(1);
     stageBox.style.setProperty('--exp-lx', `${lxPct}%`);
@@ -1120,9 +1181,7 @@ async function initOnlineExperience() {
   const obs = new IntersectionObserver(
     (entries) => {
       inView = entries[0]?.isIntersecting ?? false;
-      if (inView) {
-        startLoop();
-      }
+      if (inView) startLoop();
     },
     { rootMargin: '120px 0px', threshold: 0 }
   );
@@ -1132,7 +1191,7 @@ async function initOnlineExperience() {
     if (!document.hidden && inView) startLoop();
   });
 
-  setStatus('idle');
+  setStatus('READY · ANY COMBINATION', 'Enable camera or click any gesture on the right');
   updateCamButton();
 }
 
