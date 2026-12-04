@@ -463,7 +463,7 @@ function sampleFlowerParticles(img, flowerCount, mistCount, aspect, rect) {
 }
 
 class ExperienceWebGLRenderer {
-  constructor(canvas, posterImg) {
+  constructor(canvas, budImg) {
     this.canvas = canvas;
     this.gl = canvas.getContext('webgl2', {
       alpha: true,
@@ -471,6 +471,7 @@ class ExperienceWebGLRenderer {
       depth: false,
       powerPreference: 'high-performance',
       premultipliedAlpha: false,
+      preserveDrawingBuffer: true,
     });
     if (!this.gl) throw new Error('WebGL2 unavailable');
     const gl = this.gl;
@@ -485,20 +486,14 @@ class ExperienceWebGLRenderer {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
 
-    this.posterTex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, this.posterTex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, posterImg);
-
+    // Seed videoTex directly with budImg so first frame & any seek transition NEVER flashes
     this.videoTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.videoTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, budImg);
     this.lastUploadedEl = null;
     this.lastUploadedTime = -1;
 
@@ -574,16 +569,17 @@ class ExperienceWebGLRenderer {
     if (state.disperse < 0.72) {
       gl.useProgram(this.quadProg);
       gl.activeTexture(gl.TEXTURE0);
-      const hasVideo = Boolean(videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0);
-      if (hasVideo) {
-        gl.bindTexture(gl.TEXTURE_2D, this.videoTex);
+      gl.bindTexture(gl.TEXTURE_2D, this.videoTex);
+      // Only upload settled, non-seeking frames; while seeking keep rendering the exact last valid frame (zero flicker!)
+      const canUpload = Boolean(
+        videoEl && !videoEl.seeking && videoEl.readyState >= 2 && videoEl.videoWidth > 0
+      );
+      if (canUpload) {
         if (this.lastUploadedEl !== videoEl || Math.abs(this.lastUploadedTime - videoEl.currentTime) > 0.001) {
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, videoEl);
           this.lastUploadedEl = videoEl;
           this.lastUploadedTime = videoEl.currentTime;
         }
-      } else {
-        gl.bindTexture(gl.TEXTURE_2D, this.posterTex);
       }
       gl.uniform1i(this.qu.tex, 0);
       gl.uniform4f(this.qu.rect, this.rect.cx, this.rect.cy, this.rect.halfW, this.rect.halfH);
@@ -793,12 +789,16 @@ function initOnlineExperience() {
       openVideo.load();
       closeVideo.load();
 
-      posterImg = await loadImage('assets/img/experience-bloom.jpg');
+      const [bloomLoaded, budLoaded] = await Promise.all([
+        loadImage('assets/img/experience-bloom.jpg'),
+        loadImage('assets/img/experience-bud.jpg'),
+      ]);
+      posterImg = bloomLoaded;
       try {
-        renderer = new ExperienceWebGLRenderer(canvas, posterImg);
+        renderer = new ExperienceWebGLRenderer(canvas, budLoaded);
       } catch {
         isFallback = true;
-        renderer = new ExperienceCanvas2DRenderer(canvas, posterImg);
+        renderer = new ExperienceCanvas2DRenderer(canvas, budLoaded);
       }
       initialized = true;
       rebuildStage();
@@ -901,34 +901,27 @@ function initOnlineExperience() {
     });
   });
 
-  // Webcam + Self-Hosted MediaPipe (~15 Hz throttled)
+  // Webcam + Self-Hosted MediaPipe (~14 Hz throttled, CPU XNNPACK to prevent WebGL GPU contention/flicker)
   let camActive = false;
   let camStarting = false;
   let stream = null;
   let landmarker = null;
+  let landmarkerPromise = null;
   let lastDetectMs = 0;
   let lastCamVideoTime = -1;
   let candidateKey = null;
   let candidateFrames = 0;
-  const DETECT_INTERVAL_MS = 66;
+  let emptyFrames = 0;
+  const DETECT_INTERVAL_MS = 72;
 
-  async function ensureLandmarker() {
-    if (landmarker) return landmarker;
-    const mp = await import('../assets/vendor/mediapipe/vision_bundle.mjs');
-    const vision = await mp.FilesetResolver.forVisionTasks('assets/vendor/mediapipe/wasm');
-    try {
-      landmarker = await mp.HandLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath: 'assets/vendor/mediapipe/hand_landmarker.task',
-          delegate: 'GPU',
-        },
-        runningMode: 'VIDEO',
-        numHands: 2,
-        minHandDetectionConfidence: 0.52,
-        minHandPresenceConfidence: 0.52,
-        minTrackingConfidence: 0.48,
-      });
-    } catch {
+  function ensureLandmarker() {
+    if (landmarker) return Promise.resolve(landmarker);
+    if (landmarkerPromise) return landmarkerPromise;
+
+    landmarkerPromise = (async () => {
+      const mp = await import('../assets/vendor/mediapipe/vision_bundle.mjs');
+      const vision = await mp.FilesetResolver.forVisionTasks('assets/vendor/mediapipe/wasm');
+      // CPU (WASM SIMD XNNPACK) avoids multi-context WebGL GPU stalls/flicker & skips 3-5s GPU shader compile!
       landmarker = await mp.HandLandmarker.createFromOptions(vision, {
         baseOptions: {
           modelAssetPath: 'assets/vendor/mediapipe/hand_landmarker.task',
@@ -936,13 +929,49 @@ function initOnlineExperience() {
         },
         runningMode: 'VIDEO',
         numHands: 2,
-        minHandDetectionConfidence: 0.52,
-        minHandPresenceConfidence: 0.52,
-        minTrackingConfidence: 0.48,
+        minHandDetectionConfidence: 0.55,
+        minHandPresenceConfidence: 0.55,
+        minTrackingConfidence: 0.55,
       });
-    }
-    return landmarker;
+      return landmarker;
+    })().catch((err) => {
+      landmarkerPromise = null;
+      throw err;
+    });
+    return landmarkerPromise;
   }
+
+  // Quietly pre-warm WASM + model once visitor scrolls near #experience or hovers launch card
+  let warmupScheduled = false;
+  function scheduleWarmup() {
+    if (warmupScheduled || landmarker || landmarkerPromise) return;
+    warmupScheduled = true;
+    const run = () => {
+      ensureLandmarker().catch(() => {});
+    };
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(run, { timeout: 2500 });
+    } else {
+      window.setTimeout(run, 400);
+    }
+  }
+
+  const expSection = document.getElementById('experience');
+  if (expSection && 'IntersectionObserver' in window) {
+    const warmObs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          scheduleWarmup();
+          warmObs.disconnect();
+        }
+      },
+      { rootMargin: '650px 0px', threshold: 0 }
+    );
+    warmObs.observe(expSection);
+  }
+  openTriggers.forEach((btn) => {
+    btn.addEventListener('pointerenter', scheduleWarmup, { once: true, passive: true });
+  });
 
   function drawSkeleton(hands) {
     if (!skelCanvas) return;
@@ -987,22 +1016,22 @@ function initOnlineExperience() {
 
     camStarting = true;
     updateCamButton();
-    setNotice('Starting webcam & hand tracking...');
-    setStatus('LOADING MEDIAPIPE', 'Loading hand tracking model...');
+    setNotice('Opening webcam...');
+    setStatus('STARTING CAMERA', 'Requesting webcam access...');
+
+    // Kick off model load in parallel (or reuse in-flight background warmup) without blocking webcam display!
+    const modelReady = ensureLandmarker();
 
     try {
-      const [mediaStream] = await Promise.all([
-        navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: 'user',
-            width: { ideal: 320 },
-            height: { ideal: 240 },
-            frameRate: { ideal: 24, max: 30 },
-          },
-          audio: false,
-        }),
-        ensureLandmarker(),
-      ]);
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: 'user',
+          width: { ideal: 320 },
+          height: { ideal: 240 },
+          frameRate: { ideal: 24, max: 30 },
+        },
+        audio: false,
+      });
 
       if (!camStarting || !isOpen) {
         mediaStream.getTracks().forEach((t) => t.stop());
@@ -1022,8 +1051,24 @@ function initOnlineExperience() {
         await camVideo.play().catch(() => {});
       }
       setNotice('');
-      setStatus('CAMERA LIVE · SHOW HANDS', 'Show your hands in any combination');
       updateCamButton();
+
+      if (landmarker) {
+        setStatus('CAMERA LIVE · SHOW HANDS', 'Show your hands in any combination');
+      } else {
+        setStatus('LOADING HAND MODEL...', 'Camera live — loading hand model (first visit ~10 MB)...');
+        modelReady
+          .then(() => {
+            if (camActive && isOpen) {
+              setStatus('CAMERA LIVE · SHOW HANDS', 'Show your hands in any combination');
+            }
+          })
+          .catch(() => {
+            if (camActive && isOpen) {
+              setStatus('MODEL FAILED · USE BUTTONS', 'Hand model failed to load — click combinations below');
+            }
+          });
+      }
     } catch {
       camStarting = false;
       camActive = false;
@@ -1108,6 +1153,7 @@ function initOnlineExperience() {
         drawSkeleton(hands);
 
         if (hands.length > 0) {
+          emptyFrames = 0;
           manualHold = false;
           let cx = 0;
           let cy = 0;
@@ -1125,7 +1171,7 @@ function initOnlineExperience() {
           if (detected) {
             if (detected.key === candidateKey) {
               candidateFrames += 1;
-              if (candidateFrames >= 2) {
+              if (candidateFrames >= 3) {
                 applyChannels({ ...detected, fromClick: false });
               }
             } else {
@@ -1136,20 +1182,24 @@ function initOnlineExperience() {
         } else {
           candidateKey = null;
           candidateFrames = 0;
-          state.handLightActive = false;
-          if (!manualHold && openVideo && closeVideo) {
-            if (!openVideo.paused) {
-              openVideo.pause();
-              syncProgressFromVideo();
-            }
-            if (!closeVideo.paused) {
-              closeVideo.pause();
-              syncProgressFromVideo();
-            }
-            if (growthChannel !== 'idle') {
-              growthChannel = 'idle';
-              setStatus('PAUSED · SHOW HANDS', 'Show your hands in any combination');
-              if (activeCard) highlightCard('');
+          emptyFrames += 1;
+          // 5-frame (~360ms) grace period prevents brief tracking drops from strobing UI or playback
+          if (emptyFrames >= 5) {
+            state.handLightActive = false;
+            if (!manualHold && openVideo && closeVideo) {
+              if (!openVideo.paused) {
+                openVideo.pause();
+                syncProgressFromVideo();
+              }
+              if (!closeVideo.paused) {
+                closeVideo.pause();
+                syncProgressFromVideo();
+              }
+              if (growthChannel !== 'idle') {
+                growthChannel = 'idle';
+                setStatus('PAUSED · SHOW HANDS', 'Show your hands in any combination');
+                if (activeCard) highlightCard('');
+              }
             }
           }
         }
