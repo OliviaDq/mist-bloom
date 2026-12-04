@@ -677,6 +677,7 @@ function initOnlineExperience() {
   let bloomProgress = 0; // 0 = bud, 1 = full bloom
   let growthChannel = 'idle'; // 'idle' | 'grow' | 'close'
   let activeCard = '';
+  let appliedWebcamKey = '';
   let manualHold = false;
 
   const state = {
@@ -839,7 +840,9 @@ function initOnlineExperience() {
         }
         if (bloomProgress >= 0.96) {
           openVideo.pause();
-          openVideo.currentTime = Math.max(0, dur - 0.04);
+          if (openVideo.currentTime < dur - 0.12) {
+            openVideo.currentTime = Math.max(0, dur - 0.04);
+          }
           return;
         }
         if (!wasGrowing || openVideo.paused) {
@@ -871,7 +874,9 @@ function initOnlineExperience() {
         }
         if (bloomProgress <= 0.04) {
           closeVideo.pause();
-          closeVideo.currentTime = Math.max(0, dur - 0.04);
+          if (closeVideo.currentTime < dur - 0.12) {
+            closeVideo.currentTime = Math.max(0, dur - 0.04);
+          }
           setStatus('BUD · CLOSED', 'Returned to bud — open one hand to grow');
           return;
         }
@@ -897,6 +902,7 @@ function initOnlineExperience() {
       if (!preset) return;
       await ensureStageReady();
       manualHold = true;
+      appliedWebcamKey = '';
       applyChannels({ ...preset, card: key, fromClick: true });
     });
   });
@@ -1042,6 +1048,7 @@ function initOnlineExperience() {
       camActive = true;
       camStarting = false;
       manualHold = false;
+      appliedWebcamKey = '';
       lastCamVideoTime = -1;
       candidateKey = null;
       candidateFrames = 0;
@@ -1171,7 +1178,9 @@ function initOnlineExperience() {
           if (detected) {
             if (detected.key === candidateKey) {
               candidateFrames += 1;
-              if (candidateFrames >= 3) {
+              // Apply ONCE per gesture change — never spam-seek while holding the same gesture!
+              if (candidateFrames >= 3 && appliedWebcamKey !== detected.key) {
+                appliedWebcamKey = detected.key;
                 applyChannels({ ...detected, fromClick: false });
               }
             } else {
@@ -1185,6 +1194,7 @@ function initOnlineExperience() {
           emptyFrames += 1;
           // 5-frame (~360ms) grace period prevents brief tracking drops from strobing UI or playback
           if (emptyFrames >= 5) {
+            appliedWebcamKey = '';
             state.handLightActive = false;
             if (!manualHold && openVideo && closeVideo) {
               if (!openVideo.paused) {
@@ -1272,6 +1282,7 @@ function initOnlineExperience() {
     if (openVideo) openVideo.pause();
     if (closeVideo) closeVideo.pause();
     growthChannel = 'idle';
+    appliedWebcamKey = '';
     modal.hidden = true;
     document.body.style.overflow = '';
     if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
