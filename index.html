@@ -27,6 +27,7 @@
       <a class="brand" href="#hero" aria-label="Mist Bloom — back to top">MIST BLOOM</a>
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="#artwork" data-nav="artwork">Artwork</a>
+        <a href="#experience" data-nav="experience">Experience</a>
         <a href="#creating" data-nav="creating">Creating</a>
         <a href="#schedule" data-nav="schedule">Schedule</a>
         <a href="#gallery" data-nav="gallery">Gallery</a>
@@ -73,12 +74,13 @@
   <div class="mobile-menu" id="mobile-menu" hidden>
     <nav class="mobile-nav" aria-label="Mobile navigation">
       <a href="#artwork"><span class="mobile-num">01</span>Artwork</a>
-      <a href="#creating"><span class="mobile-num">02</span>Creating Process</a>
-      <a href="#schedule"><span class="mobile-num">03</span>Production Schedule</a>
-      <a href="#gallery"><span class="mobile-num">04</span>Visitor Gallery</a>
-      <a href="#artists"><span class="mobile-num">05</span>Artists</a>
-      <a href="#slides"><span class="mobile-num">06</span>Slides</a>
-      <a href="#references"><span class="mobile-num">07</span>References</a>
+      <a href="#experience"><span class="mobile-num">02</span>Online Experience</a>
+      <a href="#creating"><span class="mobile-num">03</span>Creating Process</a>
+      <a href="#schedule"><span class="mobile-num">04</span>Production Schedule</a>
+      <a href="#gallery"><span class="mobile-num">05</span>Visitor Gallery</a>
+      <a href="#artists"><span class="mobile-num">06</span>Artists</a>
+      <a href="#slides"><span class="mobile-num">07</span>Slides &amp; Files</a>
+      <a href="#references"><span class="mobile-num">08</span>References</a>
     </nav>
     <p class="mobile-meta">SM3805 · School of Creative Media · CityUHK · 2026</p>
   </div>
@@ -109,50 +111,10 @@
 
         <p class="sr-only">Mist Bloom — An Interactive Fog-Screen Installation by DENG Qi and JIANG Nijia, 2026.</p>
 
-        <div class="hero-corner" id="hero-corner">
+        <div class="hero-corner" aria-hidden="true">
           <span>SM3805</span>
           <span>FOG-SCREEN INSTALLATION</span>
-          <button
-            type="button"
-            class="gesture-launch-btn"
-            id="gesture-launch-hero"
-            data-gesture-launch
-            aria-label="Start live webcam hand-gesture mode"
-          >
-            <span class="gesture-dot" aria-hidden="true"></span>
-            <span>Live Hand Gesture</span>
-          </button>
         </div>
-
-        <!-- Minimal Flat Live Hand-Gesture HUD (hidden until activated) -->
-        <aside class="gesture-hud" id="gesture-hud" aria-label="Live hand gesture controls" hidden>
-          <div class="gesture-hud-head">
-            <span class="gesture-hud-label">Live Gesture · MediaPipe</span>
-            <button type="button" class="gesture-exit-btn" id="gesture-exit" aria-label="Exit hand gesture mode">
-              Exit
-            </button>
-          </div>
-          <div class="gesture-cam-box">
-            <video id="gesture-cam" autoplay muted playsinline></video>
-            <canvas id="gesture-skeleton" width="240" height="148" aria-hidden="true"></canvas>
-            <p class="gesture-cam-notice" id="gesture-cam-notice" hidden></p>
-          </div>
-          <p class="gesture-hud-status" id="gesture-status">Show your hands to the camera</p>
-          <div class="gesture-sim-grid" role="group" aria-label="Gesture states and simulation buttons">
-            <button type="button" class="gesture-sim-btn" data-gesture-sim="step1" aria-pressed="false">
-              <span class="mono-num">01</span> Grow
-            </button>
-            <button type="button" class="gesture-sim-btn" data-gesture-sim="step2" aria-pressed="false">
-              <span class="mono-num">02</span> Disperse
-            </button>
-            <button type="button" class="gesture-sim-btn" data-gesture-sim="step3" aria-pressed="false">
-              <span class="mono-num">03</span> Bloom
-            </button>
-            <button type="button" class="gesture-sim-btn" data-gesture-sim="step4" aria-pressed="false">
-              <span class="mono-num">04</span> Bud
-            </button>
-          </div>
-        </aside>
 
         <nav class="hero-phases" id="hero-phases" aria-label="Hero animation chapters">
           <button type="button" class="phase-btn is-active" data-phase="0" aria-label="Jump to Bloom state">
@@ -263,73 +225,129 @@
             </p>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Retained 4-step Interactive Gesture Guide -->
-        <div class="section-grid gestures-block reveal">
-          <div class="section-index sub-label">Gestures</div>
-          <div class="gestures-wrap">
-            <div class="gestures-head">
-              <h2 class="sub-heading">Interactive Gesture Guide</h2>
-              <button type="button" class="flat-link gesture-try-link" data-gesture-launch>
-                <span>Try with Camera</span>
-                <span class="link-arrow" aria-hidden="true">↗</span>
+    <!-- ================================================================
+         02 · ONLINE EXPERIENCE VERSION (Flower Stage + Webcam beside Guide)
+         ================================================================ -->
+    <section class="section section--experience" id="experience">
+      <div class="container">
+        <div class="section-grid section-head reveal">
+          <div class="section-index" aria-hidden="true">02</div>
+          <div class="section-title-col">
+            <h2 class="section-title">ONLINE EXPERIENCE</h2>
+            <p class="section-note">
+              Browser edition of the physical installation. Enable your webcam for live MediaPipe hand gestures, or
+              click any step in the guide below to preview each state.
+            </p>
+          </div>
+        </div>
+
+        <!-- Dedicated Darkroom Flower Stage (above Interactive Gesture Guide) -->
+        <div class="exp-stage-wrap reveal">
+          <div class="exp-stage" id="exp-stage">
+            <div class="exp-stage-veil" aria-hidden="true"></div>
+            <canvas class="exp-canvas" id="exp-canvas" aria-label="Interactive Mist Bloom hyacinth stage"></canvas>
+            <span class="exp-badge" id="exp-badge" aria-live="polite">READY · SHOW HANDS OR CLICK A STEP</span>
+          </div>
+        </div>
+
+        <!-- Webcam Recognition Box (left rail, red-circle placement) + Interactive Gesture Guide (right) -->
+        <div class="exp-workspace reveal">
+          <aside class="exp-cam-panel" aria-label="Webcam hand tracking monitor">
+            <div class="exp-cam-head">
+              <span class="exp-cam-label">Webcam</span>
+              <button
+                type="button"
+                class="exp-cam-toggle"
+                id="exp-cam-toggle"
+                aria-pressed="false"
+                aria-label="Toggle webcam hand tracking"
+              >
+                Start Camera
               </button>
+            </div>
+            <div class="exp-cam-box">
+              <video id="exp-cam" autoplay muted playsinline></video>
+              <canvas id="exp-skeleton" width="240" height="180" aria-hidden="true"></canvas>
+              <p class="exp-cam-notice" id="exp-cam-notice">
+                Camera off — click Start Camera or any step on the right
+              </p>
+            </div>
+            <p class="exp-cam-status" id="exp-status" aria-live="polite">
+              Enable camera or click Steps 01–04 to interact
+            </p>
+          </aside>
+
+          <div class="exp-guide-col">
+            <div class="gestures-head">
+              <h3 class="sub-heading">Interactive Gesture Guide</h3>
+              <span class="exp-guide-hint mono-num">CLICK ANY STEP TO PREVIEW</span>
             </div>
             <ol class="gesture-grid">
               <li class="gesture-item">
-                <div class="gesture-top">
-                  <span class="gesture-step">Step 01</span>
-                  <svg class="gesture-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
-                    <path d="M26 42V25l-5-4c-1.3-1-1.6-2.8-.6-3.9 1-1 2.6-.9 3.8.2L27 20V10c0-1.5 1.1-2.5 2.4-2.5S32 8.5 32 10v9V7c0-1.5 1.1-2.5 2.4-2.5S37 5.5 37 7v12V9c0-1.5 1.1-2.5 2.4-2.5S42 7.5 42 9v12v-7c0-1.4 1.1-2.4 2.4-2.4S47 12.6 47 14v15c0 6.5-3.8 10.5-7.5 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </div>
-                <h3 class="gesture-title">Raise one open hand</h3>
-                <p class="gesture-desc">Raise one hand and open your palm. The plant begins to grow.</p>
+                <button type="button" class="gesture-card-btn" data-exp-step="step1" aria-pressed="false">
+                  <span class="gesture-top">
+                    <span class="gesture-step">Step 01</span>
+                    <svg class="gesture-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+                      <path d="M26 42V25l-5-4c-1.3-1-1.6-2.8-.6-3.9 1-1 2.6-.9 3.8.2L27 20V10c0-1.5 1.1-2.5 2.4-2.5S32 8.5 32 10v9V7c0-1.5 1.1-2.5 2.4-2.5S37 5.5 37 7v12V9c0-1.5 1.1-2.5 2.4-2.5S42 7.5 42 9v12v-7c0-1.4 1.1-2.4 2.4-2.4S47 12.6 47 14v15c0 6.5-3.8 10.5-7.5 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span class="gesture-title">Raise one open hand</span>
+                  <span class="gesture-desc">Raise one hand and open your palm. The plant begins to grow.</span>
+                </button>
               </li>
 
               <li class="gesture-item">
-                <div class="gesture-top">
-                  <span class="gesture-step">Step 02</span>
-                  <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
-                    <path d="M16 42V26l-4-3.5c-1.1-.9-1.3-2.4-.5-3.4.8-.9 2.2-.8 3.2.2L17 21v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v8V9.5c0-1.2.9-2.1 2-2.1s2 .9 2 2.1V20v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v10v-6c0-1.2.9-2 2-2s2 .8 2 2v13c0 5.6-3.2 9.2-6.4 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-                    <g transform="translate(88 0) scale(-1 1)">
+                <button type="button" class="gesture-card-btn" data-exp-step="step2" aria-pressed="false">
+                  <span class="gesture-top">
+                    <span class="gesture-step">Step 02</span>
+                    <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
                       <path d="M16 42V26l-4-3.5c-1.1-.9-1.3-2.4-.5-3.4.8-.9 2.2-.8 3.2.2L17 21v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v8V9.5c0-1.2.9-2.1 2-2.1s2 .9 2 2.1V20v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v10v-6c0-1.2.9-2 2-2s2 .8 2 2v13c0 5.6-3.2 9.2-6.4 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-                    </g>
-                  </svg>
-                </div>
-                <h3 class="gesture-title">Raise the other open hand</h3>
-                <p class="gesture-desc">Keep the first hand open and raise the second open. The flower dissolves into mist.</p>
+                      <g transform="translate(88 0) scale(-1 1)">
+                        <path d="M16 42V26l-4-3.5c-1.1-.9-1.3-2.4-.5-3.4.8-.9 2.2-.8 3.2.2L17 21v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v8V9.5c0-1.2.9-2.1 2-2.1s2 .9 2 2.1V20v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v10v-6c0-1.2.9-2 2-2s2 .8 2 2v13c0 5.6-3.2 9.2-6.4 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                      </g>
+                    </svg>
+                  </span>
+                  <span class="gesture-title">Raise the other open hand</span>
+                  <span class="gesture-desc">Keep the first hand open and raise the second open. The flower dissolves into mist.</span>
+                </button>
               </li>
 
               <li class="gesture-item">
-                <div class="gesture-top">
-                  <span class="gesture-step">Step 03</span>
-                  <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
-                    <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
-                    <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
-                    <g transform="translate(88 0) scale(-1 1)">
-                      <path d="M16 42V26l-4-3.5c-1.1-.9-1.3-2.4-.5-3.4.8-.9 2.2-.8 3.2.2L17 21v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v8V9.5c0-1.2.9-2.1 2-2.1s2 .9 2 2.1V20v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v10v-6c0-1.2.9-2 2-2s2 .8 2 2v13c0 5.6-3.2 9.2-6.4 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-                    </g>
-                  </svg>
-                </div>
-                <h3 class="gesture-title">Make one hand a fist</h3>
-                <p class="gesture-desc">Clench one hand into a fist while keeping the other open. The plant restores to full bloom.</p>
-              </li>
-
-              <li class="gesture-item">
-                <div class="gesture-top">
-                  <span class="gesture-step">Step 04</span>
-                  <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
-                    <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
-                    <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
-                    <g transform="translate(88 0) scale(-1 1)">
+                <button type="button" class="gesture-card-btn" data-exp-step="step3" aria-pressed="false">
+                  <span class="gesture-top">
+                    <span class="gesture-step">Step 03</span>
+                    <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
                       <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
                       <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
-                    </g>
-                  </svg>
-                </div>
-                <h3 class="gesture-title">Make both hands fists</h3>
-                <p class="gesture-desc">Clench both hands into fists. The flower returns to an un-budded state.</p>
+                      <g transform="translate(88 0) scale(-1 1)">
+                        <path d="M16 42V26l-4-3.5c-1.1-.9-1.3-2.4-.5-3.4.8-.9 2.2-.8 3.2.2L17 21v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v8V9.5c0-1.2.9-2.1 2-2.1s2 .9 2 2.1V20v-9c0-1.2.9-2.1 2-2.1s2 .9 2 2.1v10v-6c0-1.2.9-2 2-2s2 .8 2 2v13c0 5.6-3.2 9.2-6.4 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                      </g>
+                    </svg>
+                  </span>
+                  <span class="gesture-title">Make one hand a fist</span>
+                  <span class="gesture-desc">Clench one hand into a fist while keeping the other open. The plant restores to full bloom.</span>
+                </button>
+              </li>
+
+              <li class="gesture-item">
+                <button type="button" class="gesture-card-btn" data-exp-step="step4" aria-pressed="false">
+                  <span class="gesture-top">
+                    <span class="gesture-step">Step 04</span>
+                    <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
+                      <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
+                      <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                      <g transform="translate(88 0) scale(-1 1)">
+                        <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
+                        <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                      </g>
+                    </svg>
+                  </span>
+                  <span class="gesture-title">Make both hands fists</span>
+                  <span class="gesture-desc">Clench both hands into fists. The flower returns to an un-budded state.</span>
+                </button>
               </li>
             </ol>
           </div>
@@ -338,28 +356,44 @@
     </section>
 
     <!-- ================================================================
-         02 · ARTWORK CREATING PROCESS (from 3.Artworks Creating Process)
+         03 · ARTWORK CREATING PROCESS (Updated from Creating Process v9/v6)
          ================================================================ -->
     <section class="section" id="creating">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">02</div>
+          <div class="section-index" aria-hidden="true">03</div>
           <div class="section-title-col">
             <h2 class="section-title">CREATING PROCESS</h2>
           </div>
         </div>
 
-        <!-- Part A: Software System & Webcam Integration -->
+        <!-- Part A: Inspiration -->
+        <div class="section-grid creating-group reveal">
+          <div class="section-index sub-label">Inspiration</div>
+          <div class="creating-body">
+            <h3 class="creating-chapter">Inspiration</h3>
+            <div class="creating-copy">
+              <p>
+                At first, we wanted to use a screen with polarization. However, we thought we had to buy it
+                ourselves, so we gave up the idea. One day, we saw a fog screen at a restaurant. We found it very
+                interesting, and a lot of guests were curious about it. The effect looked very fantastic. This
+                inspired us to use a fog screen instead of a traditional one.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part B: Software & Webcam Integration -->
         <div class="section-grid creating-group reveal">
           <div class="section-index sub-label">Software</div>
           <div class="creating-body">
-            <h3 class="creating-chapter">Software System &amp; Webcam Integration</h3>
+            <h3 class="creating-chapter">Software &amp; Webcam Integration</h3>
             <p class="creating-lead">
-              The real-time interactive system operates through a three-stage TouchDesigner pipeline.
+              The real-time interactive system operates in three stages on TouchDesigner.
             </p>
 
             <figure class="creating-plate">
-              <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/01-pipeline-td.jpg" data-caption="Figure 01 — Full three-stage TouchDesigner interactive pipeline.">
+              <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/01-pipeline-td.jpg" data-caption="Figure 01 — Pipeline on TouchDesigner: full three-stage real-time interactive network.">
                 <img src="assets/img/creating/01-pipeline-td.jpg" width="1800" height="993" loading="lazy" decoding="async" alt="Full TouchDesigner node graph showing the three-stage Mist Bloom interactive pipeline">
               </button>
               <figcaption class="plate-caption">
@@ -370,18 +404,17 @@
 
             <div class="creating-stage">
               <div class="creating-stage-text">
-                <h4>Webcam &amp; MediaPipe Hand Tracking</h4>
+                <h4>Webcam &amp; Hand Tracking</h4>
                 <p>
-                  With the webcam mounted on the black KT boards facing the audience, live video of the
-                  interaction zone feeds directly into the MediaPipe component inside TouchDesigner. Gesture
-                  channels and tracking data are extracted via <code>Select CHOP</code>: one branch converts
-                  gesture signals through <code>Logic CHOP</code> and <code>Switch CHOP</code> into state
-                  triggers, while another branch smooths continuous movement values with <code>Filter CHOP</code>
-                  and maps them via <code>Math CHOP</code> into control signals.
+                  The webcam is facing the audience on the black KT boards. It feeds live video of the audience
+                  directly into the MediaPipe component in TouchDesigner. Hand tracking data are extracted via
+                  <code>Select CHOP</code>. One branch converts gesture signals through <code>Logic CHOP</code>
+                  and <code>Switch CHOP</code> into state triggers. Another processes movements with a
+                  <code>Filter CHOP</code> and maps them via <code>Math CHOP</code> into control signals.
                 </p>
               </div>
               <figure class="creating-plate">
-                <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/02-hand-tracking.jpg" data-caption="Figure 02 — Live MediaPipe hand-landmark tracking inside TouchDesigner.">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/02-hand-tracking.jpg" data-caption="Figure 02 — Hand Tracking: live MediaPipe component inside TouchDesigner.">
                   <img src="assets/img/creating/02-hand-tracking.jpg" width="1800" height="993" loading="lazy" decoding="async" alt="TouchDesigner MediaPipe hand tracking window detecting open palm landmarks">
                 </button>
                 <figcaption class="plate-caption">
@@ -393,20 +426,16 @@
 
             <div class="creating-stage">
               <div class="creating-stage-text">
-                <h4>Forward / Reverse Video Slicing</h4>
+                <h4>Forward/Reverse Video</h4>
                 <p>
-                  The hyacinth footage was pre-edited in CapCut into separate forward (growing) and reverse
-                  (closing) clips and imported alongside a third base clip via three <code>Movie File In TOP</code>
-                  nodes. The forward and reverse video streams each pass through a <code>Threshold TOP</code> for
-                  subject masking, merge back via a <code>Composite TOP</code>, and standardize their framing
-                  through a <code>Fit TOP</code> before feeding into the first two inputs of a
-                  <code>Switch TOP</code>, allowing distinct hand gestures to trigger either forward or reverse
-                  playback in real time.
+                  We edited the flower video in CapCut into two clips. One is playing forward (growing), another
+                  is playing backward (closing). We connected them to a <code>Switch TOP</code>. This lets
+                  different hand gestures switch between the growing video and the closing video.
                 </p>
               </div>
               <figure class="creating-plate creating-plate--compact">
-                <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/03-video-clips.png" data-caption="Figure 03 — Pre-edited forward (growing) and reverse (closing) hyacinth video clips.">
-                  <img src="assets/img/creating/03-video-clips.png" width="488" height="198" loading="lazy" decoding="async" alt="Thumbnails of forward blooming clip and reverse closing clip">
+                <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/03-clips-td.png" data-caption="Figure 03 — Forward (growing) and Reverse (closing) clips.">
+                  <img src="assets/img/creating/03-clips-td.png" width="488" height="198" loading="lazy" decoding="async" alt="Thumbnails of forward blooming clip and reverse closing clip">
                 </button>
                 <figcaption class="plate-caption">
                   <span>Forward (growing) and Reverse (closing) clips</span>
@@ -417,38 +446,57 @@
 
             <div class="creating-stage">
               <div class="creating-stage-text">
-                <h4>Instanced Particle Dissolve &amp; Output</h4>
+                <h4>Particle Dissolve &amp; Output</h4>
                 <p>
-                  Rather than using a separate video file, the dissolve pipeline branches directly from the output
-                  of the <code>Switch TOP</code>, routing the active flower video stream into a
-                  <code>Ramp TOP</code> for spatial and color mapping, followed by <code>Reorder TOP</code>,
-                  <code>Math TOP</code>, and dual <code>Noise TOP</code> operators to generate time-varying
-                  particle displacement. These coordinates drive GPU instancing inside a
-                  <code>Geometry COMP</code> (<code>Sphere SOP</code>, <code>Transform SOP</code>, and
-                  <code>Constant MAT</code>), rendered via <code>Camera COMP</code> and <code>Render TOP</code>.
-                  The rendered particles then pass through a feedback loop (<code>Feedback TOP</code>,
-                  <code>Level TOP</code>, and <code>Blur TOP</code>) to create a soft fading trail, are refined via
-                  <code>Composite TOP</code>, <code>Level TOP</code>, and <code>RGB Key TOP</code>, and are sent
-                  through a dedicated full-screen <code>Window COMP</code> onto the fog screen.
+                  The dissolve effect starts from the <code>Switch TOP</code>. First, the flower videos go through
+                  <code>Ramp TOP</code>, <code>Reorder TOP</code>, <code>Math TOP</code>, and two
+                  <code>Noise TOP</code>s to make the pixels move and scatter over time. These moving points go
+                  into <code>Geometry COMP</code> (<code>Sphere SOP</code>, <code>Transform SOP</code>, and
+                  <code>Constant MAT</code>) and are turned into 3D particles by <code>Camera COMP</code> and
+                  <code>Render TOP</code>. After that, particles go into <code>Feedback TOP</code>,
+                  <code>Level TOP</code>, and <code>Blur TOP</code> to create a fade. The image goes through
+                  <code>Composite TOP</code>, <code>Level TOP</code>, and <code>RGB Key TOP</code>. Finally, it is
+                  seen in full screen on <code>Window COMP</code>.
                 </p>
               </div>
+
+              <!-- Direct TouchDesigner Project Download for Faculty / Reviewers -->
+              <aside class="td-download-box" aria-label="TouchDesigner project source download">
+                <div class="td-download-info">
+                  <span class="ai-statement-label">TouchDesigner Source Package</span>
+                  <p class="td-download-title">Mist Bloom — Interactive Network &amp; Video Assets</p>
+                  <p class="td-download-meta">
+                    Includes <code>ss.toe</code> (MediaPipe + 3D particle dissolve network), forward growth clip
+                    (<code>开花1.mp4</code>), reverse closing clip (<code>闭合1.mp4</code>), and setup guide.
+                  </p>
+                </div>
+                <a
+                  class="td-download-btn"
+                  href="https://github.com/wqrnb/mist-bloom/releases/download/td-package-v1/Mist-Bloom-TouchDesigner.zip"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>Download Project (.zip · 177 MB)</span>
+                  <span class="link-arrow" aria-hidden="true">↓</span>
+                </a>
+              </aside>
             </div>
           </div>
         </div>
 
-        <!-- Part B: Hardware Setup & Calibration -->
+        <!-- Part C: Hardware Setup & Calibration -->
         <div class="section-grid creating-group reveal">
           <div class="section-index sub-label">Hardware</div>
           <div class="creating-body">
             <h3 class="creating-chapter">Hardware Setup &amp; Calibration</h3>
             <p class="creating-lead">
-              First, the projector distance was adjusted to match the image scale to the mist curtain width. The
-              display desktop was fully enclosed with black KT boards, and the external webcam was clipped onto the
-              audience-facing edge so it could capture hand gestures clearly without blocking the projection beam.
+              The projector distance needs to match the image scale to the fog screen. The desktop is fully
+              enclosed with black KT boards. A webcam is clipped onto the boards and faces the audience, so it can
+              capture hand gestures clearly without blocking the projection.
             </p>
 
             <figure class="creating-plate">
-              <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/04-backstage.jpg" data-caption="Figure 04 — Backstage layout showing tripod-mounted projector, laptop workstation, and enclosed plinth.">
+              <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/04-backstage.jpg" data-caption="Figure 04 — Backstage of the installation: projector tripod, laptop workstation, and enclosed KT-board plinth.">
                 <img src="assets/img/creating/04-backstage.jpg" width="1600" height="1200" loading="lazy" decoding="async" alt="Backstage setup of projector on tripod, laptop, and fog machine enclosed with black KT boards">
               </button>
               <figcaption class="plate-caption">
@@ -460,8 +508,8 @@
             <div class="creating-pair">
               <div class="creating-stage">
                 <figure class="creating-plate">
-                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/05-focusing.jpg" data-caption="Figure 05 — Target focusing using a paper-covered whiteboard at the mist screen plane.">
-                    <img src="assets/img/creating/05-focusing.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Focusing projector onto a whiteboard target held directly above the fog machine">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/05-focusing.jpg" data-caption="Figure 05 — Focusing: whiteboard held at the fog-screen plane to calibrate angle, framing, and lens sharpness.">
+                    <img src="assets/img/creating/05-focusing.jpg" width="1600" height="2133" loading="lazy" decoding="async" alt="Focusing projector onto a whiteboard target held directly above the fog machine">
                   </button>
                   <figcaption class="plate-caption">
                     <span>Focusing</span>
@@ -469,21 +517,20 @@
                   </figcaption>
                 </figure>
                 <div class="creating-stage-text">
-                  <h4>Target Focusing &amp; Verification</h4>
+                  <h4>Focusing &amp; Verification</h4>
                   <p>
-                    During projection calibration, the fog screen was initially turned off while one team member
-                    held a whiteboard covered with white paper at the center of the screen plane as a solid
-                    focusing target. Another member adjusted the projector's angle, framing, and lens focus from
-                    behind until the flower sat sharply in the center, after which the fog screen was turned back
-                    on to verify imaging clarity on the live mist.
+                    During calibration, the fog screen was turned off. One team member held a whiteboard at the
+                    center of the screen. Another member adjusted the projector's angle, framing, and focus from
+                    behind until the flower sat sharply in the center. Afterward, the fog screen was turned back
+                    on to verify the image.
                   </p>
                 </div>
               </div>
 
               <div class="creating-stage">
                 <figure class="creating-plate">
-                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/06-audience-light.jpg" data-caption="Figure 06 — Overhead spotlight illuminating only the visitor's hand zone while keeping the fog screen dark.">
-                    <img src="assets/img/creating/06-audience-light.jpg" width="1200" height="1600" loading="lazy" decoding="async" alt="Audience member standing on the guided line under overhead hand spotlight facing the mist bloom">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/06-audience-light.jpg" data-caption="Figure 06 — Audience under the light: overhead spotlight illuminating only the hand-tracking zone.">
+                    <img src="assets/img/creating/06-audience-light.jpg" width="1600" height="2133" loading="lazy" decoding="async" alt="Audience member standing on the guided line under overhead hand spotlight facing the mist bloom">
                   </button>
                   <figcaption class="plate-caption">
                     <span>Audience under the light</span>
@@ -491,16 +538,171 @@
                   </figcaption>
                 </figure>
                 <div class="creating-stage-text">
-                  <h4>Audience Interaction &amp; Lighting</h4>
+                  <h4>Audience Interaction</h4>
                   <p>
-                    Based on scattering medium imaging, excessive ambient light washes out the mist projection
-                    while complete darkness prevents the camera from recognizing gestures. To resolve this, floor
-                    tape was placed to guide audiences to the optimal standing line, and a spotlight was mounted
-                    overhead and angled precisely onto the audience's hands, illuminating the gesture zone for
-                    reliable webcam tracking without spilling light onto the fog screen.
+                    Based on scatter imaging, strong light washes out the fog screen, while complete darkness
+                    prevents the camera from recognizing. To resolve this, we put floor tape to guide audiences.
+                    We also mounted a light overhead and angled it onto the audience. This makes sure the gesture
+                    zone is visible for webcam tracking without spilling light onto the fog screen.
                   </p>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part D: Challenges -->
+        <div class="section-grid creating-group reveal">
+          <div class="section-index sub-label">Challenges</div>
+          <div class="creating-body">
+            <h3 class="creating-chapter">Challenges</h3>
+
+            <div class="creating-stage">
+              <div class="creating-stage-text">
+                <h4>Site Selection &amp; Lighting</h4>
+                <p>
+                  Choosing a good location was very important. We tested three sites. The 6th-floor terrace had
+                  plenty of space, but it was too bright. The corridor had good lighting, but it was not wide
+                  enough because we needed at least 1.5 meters of width. Our final location had good lighting and
+                  enough space, but it was too dark for hand tracking. So we added a spotlight right above the
+                  user to help the webcam recognize hand movements better.
+                </p>
+              </div>
+              <div class="creating-trio">
+                <figure class="creating-plate">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/07-site-1.jpg" data-caption="Figure 07 — Site Selection & Lighting (1/3): corridor ambient light evaluation.">
+                    <img src="assets/img/creating/07-site-1.jpg" width="409" height="543" loading="lazy" decoding="async" alt="Corridor candidate site evaluated for ambient lighting">
+                  </button>
+                  <figcaption class="plate-caption">
+                    <span>Site test 01</span>
+                    <span class="mono-num">FIG. 07</span>
+                  </figcaption>
+                </figure>
+                <figure class="creating-plate">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/08-site-2.jpg" data-caption="Figure 08 — Site Selection & Lighting (2/3): narrow hallway lacking the 1.5 m clearance.">
+                    <img src="assets/img/creating/08-site-2.jpg" width="415" height="550" loading="lazy" decoding="async" alt="Narrow corridor site below the required 1.5 meter width">
+                  </button>
+                  <figcaption class="plate-caption">
+                    <span>Site test 02</span>
+                    <span class="mono-num">FIG. 08</span>
+                  </figcaption>
+                </figure>
+                <figure class="creating-plate">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/09-site-3.jpg" data-caption="Figure 09 — Site Selection & Lighting (3/3): dark test before installing the overhead hand spotlight.">
+                    <img src="assets/img/creating/09-site-3.jpg" width="1400" height="2222" loading="lazy" decoding="async" alt="TouchDesigner MediaPipe webcam test showing low-light recognition failure">
+                  </button>
+                  <figcaption class="plate-caption">
+                    <span>Darkness test</span>
+                    <span class="mono-num">FIG. 09</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <div class="creating-stage">
+              <div class="creating-stage-text">
+                <h4>Projector Setup &amp; Placement</h4>
+                <p>
+                  Our second challenge was testing the projector. Its angle, height, and surrounding light all
+                  affected the image. The wrong angle or height caused shadows, and too much light made the image
+                  hard to see. We used a drawing board to calibrate the projector and placed a large black cloth
+                  behind the projector to make the image clearer. We also found that projector placement mattered
+                  a lot: putting it in front of the fog screen gave a poor, barely visible image, while putting it
+                  behind the fog screen made the image much clearer.
+                </p>
+              </div>
+              <div class="creating-trio">
+                <figure class="creating-plate">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/10-projector-1.jpg" data-caption="Figure 10 — Projector Setup & Placement (1/3): front-projection test in bright ambient light.">
+                    <img src="assets/img/creating/10-projector-1.jpg" width="1400" height="1863" loading="lazy" decoding="async" alt="Front projection test on fog screen showing faint image under room light">
+                  </button>
+                  <figcaption class="plate-caption">
+                    <span>Front-projection test</span>
+                    <span class="mono-num">FIG. 10</span>
+                  </figcaption>
+                </figure>
+                <figure class="creating-plate">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/11-projector-2.jpg" data-caption="Figure 11 — Projector Setup & Placement (2/3): rear-projection angle and brightness testing.">
+                    <img src="assets/img/creating/11-projector-2.jpg" width="1400" height="1863" loading="lazy" decoding="async" alt="Testing projector height and angle behind the fog screen">
+                  </button>
+                  <figcaption class="plate-caption">
+                    <span>Angle calibration</span>
+                    <span class="mono-num">FIG. 11</span>
+                  </figcaption>
+                </figure>
+                <figure class="creating-plate">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/12-projector-3.jpg" data-caption="Figure 12 — Projector Setup & Placement (3/3): rear projection paired with black cloth backdrop.">
+                    <img src="assets/img/creating/12-projector-3.jpg" width="1400" height="1870" loading="lazy" decoding="async" alt="Rear projection with black cloth backdrop showing clear purple hyacinth on fog">
+                  </button>
+                  <figcaption class="plate-caption">
+                    <span>Rear projection + backdrop</span>
+                    <span class="mono-num">FIG. 12</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <div class="creating-stage">
+              <div class="creating-stage-text">
+                <h4>Fog Screen Imaging &amp; Visual Choice</h4>
+                <p>
+                  Our third challenge came from the fog screen itself. Because of how a fog screen works, its
+                  image quality is not as sharp as a normal screen's, so we had to be careful with our visuals.
+                  At first, we wanted to use small grass, but it would not show up well or be easy for visitors
+                  to recognize on the fog screen. Instead, we chose a flower with richer colors that is much
+                  easier to see and recognize.
+                </p>
+              </div>
+              <div class="creating-trio">
+                <figure class="creating-plate">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/13-fog-visual-1.jpg" data-caption="Figure 13 — Fog Screen Imaging & Visual Choice (1/3): initial fine grass visual concept.">
+                    <img src="assets/img/creating/13-fog-visual-1.jpg" width="1400" height="1863" loading="lazy" decoding="async" alt="Initial thin green grass sprout visual considered for projection">
+                  </button>
+                  <figcaption class="plate-caption">
+                    <span>Initial grass concept</span>
+                    <span class="mono-num">FIG. 13</span>
+                  </figcaption>
+                </figure>
+                <figure class="creating-plate">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/14-fog-visual-2.jpg" data-caption="Figure 14 — Fog Screen Imaging & Visual Choice (2/3): testing fine grass readability on mist.">
+                    <img src="assets/img/creating/14-fog-visual-2.jpg" width="1400" height="1863" loading="lazy" decoding="async" alt="Grass projection test on fog machine demonstrating low legibility">
+                  </button>
+                  <figcaption class="plate-caption">
+                    <span>Mist readability test</span>
+                    <span class="mono-num">FIG. 14</span>
+                  </figcaption>
+                </figure>
+                <figure class="creating-plate">
+                  <button type="button" class="lightbox-trigger" data-lightbox-group="creating" data-src="assets/img/creating/15-fog-visual-3.jpg" data-caption="Figure 15 — Fog Screen Imaging & Visual Choice (3/3): fog-screen laminar curtain density check.">
+                    <img src="assets/img/creating/15-fog-visual-3.jpg" width="1400" height="1870" loading="lazy" decoding="async" alt="Testing laminar vapour screen output from the black fog machine">
+                  </button>
+                  <figcaption class="plate-caption">
+                    <span>Fog curtain test</span>
+                    <span class="mono-num">FIG. 15</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part E: Reflection -->
+        <div class="section-grid creating-group reveal">
+          <div class="section-index sub-label">Reflection</div>
+          <div class="creating-body">
+            <h3 class="creating-chapter">Reflection</h3>
+            <div class="creating-copy">
+              <p>
+                Lighting is even more crucial than we previously thought. We need to balance the lighting better
+                to achieve the desired final effect. Previously, we had been adjusting the equipment based on the
+                final display effect only, without considering that the web camera also needs better recognition
+                under lighting conditions.
+              </p>
+              <p>
+                The second point is that the adjustment of the projector is more crucial than its decoration. At
+                first, we considered buying many decorations for this installation. But later we realized that
+                getting the projector set up properly was the key to the success of this project.
+              </p>
             </div>
           </div>
         </div>
@@ -508,12 +710,12 @@
     </section>
 
     <!-- ================================================================
-         03 · PRODUCTION SCHEDULE (exact milestones from Production schedule.pdf)
+         04 · PRODUCTION SCHEDULE (exact milestones from Production schedule.pdf)
          ================================================================ -->
     <section class="section" id="schedule">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">03</div>
+          <div class="section-index" aria-hidden="true">04</div>
           <div class="section-title-col">
             <h2 class="section-title">PRODUCTION SCHEDULE</h2>
           </div>
@@ -723,12 +925,12 @@
     </section>
 
     <!-- ================================================================
-         04 · VISITOR GALLERY (5 interaction clips + 25 photographs)
+         05 · VISITOR GALLERY (5 interaction clips + 25 photographs)
          ================================================================ -->
     <section class="section" id="gallery">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">04</div>
+          <div class="section-index" aria-hidden="true">05</div>
           <div class="section-title-col">
             <h2 class="section-title">VISITOR GALLERY</h2>
             <p class="section-note">Live interaction clips and exhibition photography — visitors gesturing and reaching into the mist.</p>
@@ -937,12 +1139,12 @@
     </section>
 
     <!-- ================================================================
-         05 · ARTISTS
+         06 · ARTISTS
          ================================================================ -->
     <section class="section" id="artists">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">05</div>
+          <div class="section-index" aria-hidden="true">06</div>
           <div class="section-title-col">
             <h2 class="section-title">ARTISTS</h2>
           </div>
@@ -1014,19 +1216,19 @@
     </section>
 
     <!-- ================================================================
-         06 · SLIDES
+         07 · SLIDES & PROJECT FILES
          ================================================================ -->
     <section class="section" id="slides">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">06</div>
+          <div class="section-index" aria-hidden="true">07</div>
           <div class="section-title-col">
-            <h2 class="section-title">SLIDES</h2>
+            <h2 class="section-title">SLIDES &amp; FILES</h2>
           </div>
         </div>
 
         <div class="section-grid reveal">
-          <div class="section-index sub-label">Decks</div>
+          <div class="section-index sub-label">Decks &amp; Code</div>
           <div class="slides-list">
             <div class="slide-row">
               <div class="slide-info">
@@ -1067,18 +1269,34 @@
                 </a>
               </div>
             </div>
+
+            <div class="slide-row">
+              <div class="slide-info">
+                <span class="slide-num">03</span>
+                <div>
+                  <h3 class="slide-title">TouchDesigner Project Package</h3>
+                  <p class="slide-meta">Interactive network (ss.toe), forward/reverse hyacinth clips &amp; setup README</p>
+                </div>
+              </div>
+              <div class="slide-actions">
+                <a class="flat-link" href="https://github.com/wqrnb/mist-bloom/releases/download/td-package-v1/Mist-Bloom-TouchDesigner.zip" target="_blank" rel="noopener noreferrer">
+                  <span>Download ZIP (177 MB)</span>
+                  <span class="link-arrow" aria-hidden="true">↓</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ================================================================
-         07 · REFERENCES & CREDITS
+         08 · REFERENCES & CREDITS
          ================================================================ -->
     <section class="section" id="references">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">07</div>
+          <div class="section-index" aria-hidden="true">08</div>
           <div class="section-title-col">
             <h2 class="section-title">REFERENCES &amp; CREDITS</h2>
           </div>
@@ -1196,7 +1414,7 @@
   </div>
 
   <script type="module" src="js/particles.js"></script>
-  <script type="module" src="js/gesture.js"></script>
+  <script type="module" src="js/experience.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
