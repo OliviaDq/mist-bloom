@@ -920,18 +920,169 @@ ul {
 }
 
 /* --------------------------------------------------------------------------
-   02 · ONLINE EXPERIENCE VERSION — FLOWER STAGE + WEBCAM BESIDE GUIDE
+   02 · ONLINE EXPERIENCE VERSION — LAUNCH CARD + FLOATING DARKROOM MODAL
    -------------------------------------------------------------------------- */
-.exp-stage-wrap {
-  margin-bottom: clamp(2rem, 4vw, 3rem);
+/* Exact Red-Circle Layout: Launch Card on left, Interactive Gesture Guide on right */
+.exp-workspace {
+  display: grid;
+  grid-template-columns: minmax(248px, 286px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.2vw, 2.75rem);
+  align-items: stretch;
+}
+
+.exp-launch-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--rule-strong);
+}
+
+.exp-live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 0.45rem;
+  vertical-align: middle;
+}
+
+.exp-launch-preview {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 230px;
+  background: #050505;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+.exp-launch-preview img {
+  width: 72%;
+  max-width: 190px;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.78;
+  transition: transform 0.55s var(--ease-out), opacity 0.3s ease;
+}
+
+.exp-launch-preview:hover img,
+.exp-launch-preview:focus-visible img {
+  transform: scale(1.04);
+  opacity: 0.96;
+}
+
+.exp-launch-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  padding: 1rem;
+  background: linear-gradient(to top, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.35) 55%, rgba(5, 5, 5, 0) 100%);
+}
+
+.exp-launch-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--accent);
+  background: rgba(5, 5, 5, 0.86);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--accent);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.exp-launch-preview:hover .exp-launch-pill,
+.exp-launch-preview:focus-visible .exp-launch-pill {
+  background: var(--accent);
+  color: #050505;
+}
+
+.exp-launch-sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+/* Floating Full-Viewport Darkroom Experience Modal */
+.exp-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.75rem, 2.5vw, 1.75rem);
+}
+
+.exp-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 5, 5, 0.94);
+}
+
+.exp-modal-shell {
+  position: relative;
+  z-index: 1;
+  width: min(1240px, 100%);
+  height: min(820px, 100%);
+  background: #050505;
+  border: 1px solid var(--rule-strong);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.exp-modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 52px;
+  padding: 0 0.75rem 0 1.25rem;
+  border-bottom: 1px solid var(--rule);
+  background: #08080a;
+}
+
+.exp-modal-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.exp-badge {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .exp-stage {
   position: relative;
   width: 100%;
-  height: clamp(380px, 56vh, 560px);
+  height: 100%;
+  min-height: 0;
   background: #050505;
-  border: 1px solid var(--rule-strong);
   overflow: hidden;
   isolation: isolate;
 }
@@ -943,9 +1094,9 @@ ul {
   pointer-events: none;
   background:
     radial-gradient(
-      circle clamp(220px, 30vw, 440px) at var(--exp-lx, 50%) var(--exp-ly, 46%),
-      rgba(218, 192, 255, 0.11) 0%,
-      rgba(155, 108, 215, 0.045) 45%,
+      circle clamp(240px, 32vw, 480px) at var(--exp-lx, 50%) var(--exp-ly, 46%),
+      rgba(218, 192, 255, 0.12) 0%,
+      rgba(155, 108, 215, 0.048) 45%,
       rgba(5, 5, 5, 0) 76%
     );
 }
@@ -959,36 +1110,17 @@ ul {
   z-index: 1;
 }
 
-.exp-badge {
+/* Compact Webcam Monitor docked inside the Darkroom Theatre */
+.exp-cam-pip {
   position: absolute;
-  top: 1rem;
+  bottom: 1rem;
   left: 1rem;
-  z-index: 3;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--accent);
-  background: rgba(5, 5, 5, 0.8);
-  border: 1px solid var(--rule);
-  padding: 0.35rem 0.65rem;
-  pointer-events: none;
-}
-
-/* Exact Red-Circle Layout: Webcam Recognition Box on left, 4-Step Guide on right */
-.exp-workspace {
-  display: grid;
-  grid-template-columns: minmax(248px, 286px) minmax(0, 1fr);
-  gap: clamp(1.5rem, 3.2vw, 2.75rem);
-  align-items: stretch;
-}
-
-.exp-cam-panel {
+  z-index: 4;
+  width: 228px;
+  background: #08080a;
+  border: 1px solid var(--rule-strong);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  background: var(--bg-surface);
-  border: 1px solid var(--rule-strong);
 }
 
 .exp-cam-head {
@@ -996,8 +1128,8 @@ ul {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-height: 46px;
-  padding: 0 0 0 0.85rem;
+  min-height: 44px;
+  padding: 0 0 0 0.8rem;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -1010,12 +1142,12 @@ ul {
 }
 
 .exp-cam-toggle {
-  min-height: 46px;
-  padding: 0 0.85rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
   border-left: 1px solid var(--rule);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink);
@@ -1032,7 +1164,6 @@ ul {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  flex: 1 0 auto;
   background: #050505;
   border-bottom: 1px solid var(--rule);
   overflow: hidden;
@@ -1059,21 +1190,69 @@ ul {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: 0.75rem;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1.55;
-  letter-spacing: 0.03em;
+  font-size: 0.7rem;
+  line-height: 1.5;
   color: var(--ink-muted);
   background: rgba(5, 5, 5, 0.86);
 }
 
 .exp-cam-status {
-  padding: 0.75rem 0.85rem;
+  padding: 0.6rem 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1.45;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* Bottom 4-Combination Gesture Dock inside Modal */
+.exp-modal-dock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+  background: #08080a;
+}
+
+.exp-dock-btn {
+  min-height: 58px;
+  padding: 0.65rem 1rem;
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.2rem;
+  text-align: left;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.exp-dock-btn:last-child {
+  border-right: 0;
+}
+
+.exp-dock-btn:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.exp-dock-btn.is-active {
+  background: rgba(201, 167, 255, 0.09);
+  box-shadow: inset 0 2px 0 0 var(--accent);
+}
+
+.exp-dock-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.exp-dock-name {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
   color: var(--ink);
 }
 
@@ -2021,7 +2200,7 @@ ul {
     grid-template-columns: 1fr;
   }
 
-  .exp-cam-panel {
+  .exp-launch-card {
     max-width: 360px;
   }
 
@@ -2141,12 +2320,45 @@ ul {
     display: none;
   }
 
-  .exp-stage {
-    height: 340px;
+  .exp-launch-card {
+    max-width: none;
   }
 
-  .exp-cam-panel {
-    max-width: none;
+  .exp-modal {
+    padding: 0;
+  }
+
+  .exp-modal-shell {
+    height: 100%;
+    border: 0;
+  }
+
+  .exp-modal-title {
+    display: none;
+  }
+
+  .exp-cam-pip {
+    bottom: 0.6rem;
+    left: 0.6rem;
+    right: 0.6rem;
+    width: auto;
+  }
+
+  .exp-cam-box {
+    aspect-ratio: auto;
+    height: 92px;
+  }
+
+  .exp-modal-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .exp-dock-btn:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .exp-dock-btn:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--rule);
   }
 
   .creating-trio {

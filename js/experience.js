@@ -647,63 +647,41 @@ class ExperienceCanvas2DRenderer {
 }
 
 /* ==========================================================================
-   Main Online Experience Controller (2 Independent Channels)
+   Main Online Experience Modal Controller (2 Independent Channels)
    ========================================================================== */
-async function initOnlineExperience() {
-  const section = document.getElementById('experience');
+function initOnlineExperience() {
+  const modal = document.getElementById('exp-modal');
   const stageBox = document.getElementById('exp-stage');
   const canvas = document.getElementById('exp-canvas');
   const badgeEl = document.getElementById('exp-badge');
+  const closeBtn = document.getElementById('exp-modal-close');
+  const backdrop = modal?.querySelector('[data-exp-close]');
   const camToggleBtn = document.getElementById('exp-cam-toggle');
   const camVideo = document.getElementById('exp-cam');
   const skelCanvas = document.getElementById('exp-skeleton');
   const camNotice = document.getElementById('exp-cam-notice');
   const camStatus = document.getElementById('exp-status');
-  const gestureCards = Array.from(document.querySelectorAll('[data-exp-gesture]'));
+  const openTriggers = Array.from(document.querySelectorAll('[data-exp-open]'));
+  const gestureBtns = Array.from(document.querySelectorAll('[data-exp-gesture]'));
 
-  if (!section || !stageBox || !canvas) return;
+  if (!modal || !stageBox || !canvas) return;
 
-  // Dual native forward-playing videos: zero reverse-seek stutter!
-  const openVideo = document.createElement('video');
-  openVideo.src = 'assets/video/hyacinth-open.mp4';
-  openVideo.muted = true;
-  openVideo.playsInline = true;
-  openVideo.preload = 'auto';
+  // Lazy-initialized videos & WebGL2 renderer (zero GPU/network load until modal opens!)
+  let initialized = false;
+  let initPromise = null;
+  let openVideo = null;
+  let closeVideo = null;
+  let activeVideo = null;
+  let renderer = null;
+  let posterImg = null;
+  let isFallback = false;
 
-  const closeVideo = document.createElement('video');
-  closeVideo.src = 'assets/video/hyacinth-close.mp4';
-  closeVideo.muted = true;
-  closeVideo.playsInline = true;
-  closeVideo.preload = 'auto';
-
-  let activeVideo = openVideo;
+  let isOpen = false;
+  let returnFocusEl = null;
   let bloomProgress = 0; // 0 = bud, 1 = full bloom
   let growthChannel = 'idle'; // 'idle' | 'grow' | 'close'
   let activeCard = '';
   let manualHold = false;
-
-  openVideo.addEventListener(
-    'loadedmetadata',
-    () => {
-      if (growthChannel === 'idle') {
-        openVideo.currentTime = 0.04;
-      }
-    },
-    { once: true }
-  );
-  openVideo.load();
-  closeVideo.load();
-
-  const posterImg = await loadImage('assets/img/experience-bloom.jpg');
-
-  let renderer;
-  let isFallback = false;
-  try {
-    renderer = new ExperienceWebGLRenderer(canvas, posterImg);
-  } catch {
-    isFallback = true;
-    renderer = new ExperienceCanvas2DRenderer(canvas, posterImg);
-  }
 
   const state = {
     disperse: 0,
@@ -719,30 +697,6 @@ async function initOnlineExperience() {
     handLightActive: false,
   };
 
-  function rebuildStage() {
-    const w = stageBox.clientWidth || 800;
-    const h = stageBox.clientHeight || 480;
-    state.aspect = w / Math.max(h, 1);
-    state.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    renderer.resize(w, h, state.dpr);
-    const rect = computeFlowerRect(state.aspect);
-    if (!isFallback) {
-      const fCount = w < 560 ? 5500 : 8500;
-      const mCount = w < 560 ? 600 : 950;
-      const packed = sampleFlowerParticles(posterImg, fCount, mCount, state.aspect, rect);
-      renderer.uploadParticles(packed, rect);
-    } else {
-      renderer.uploadParticles(null, rect);
-    }
-  }
-  rebuildStage();
-
-  let resizeTimer = 0;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(rebuildStage, 180);
-  });
-
   function setStatus(badgeText, statusText) {
     if (badgeEl && badgeText) badgeEl.textContent = badgeText;
     if (camStatus && statusText) camStatus.textContent = statusText;
@@ -750,10 +704,10 @@ async function initOnlineExperience() {
 
   function highlightCard(cardKey) {
     activeCard = cardKey;
-    gestureCards.forEach((card) => {
-      const active = card.dataset.expGesture === cardKey;
-      card.classList.toggle('is-active', active);
-      card.setAttribute('aria-pressed', String(active));
+    gestureBtns.forEach((btn) => {
+      const active = btn.dataset.expGesture === cardKey;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
   }
 
@@ -768,6 +722,7 @@ async function initOnlineExperience() {
   }
 
   function syncProgressFromVideo() {
+    if (!openVideo || !closeVideo) return;
     if (activeVideo === openVideo && openVideo.duration && isFinite(openVideo.duration)) {
       bloomProgress = clamp(openVideo.currentTime / openVideo.duration, 0, 1);
     } else if (activeVideo === closeVideo && closeVideo.duration && isFinite(closeVideo.duration)) {
@@ -775,38 +730,97 @@ async function initOnlineExperience() {
     }
   }
 
-  openVideo.addEventListener('ended', () => {
-    bloomProgress = 1;
-    if (growthChannel === 'grow') {
-      if (state.disperseTarget > 0.5) {
-        setStatus('FULL BLOOM · DISPERSED', 'Full bloom dispersed — clench one fist to reassemble');
-      } else {
-        setStatus('FULL BLOOM', 'Full bloom — open both hands to disperse or clench a fist to close');
+  function rebuildStage() {
+    if (!renderer || !isOpen) return;
+    const w = stageBox.clientWidth || 800;
+    const h = stageBox.clientHeight || 520;
+    state.aspect = w / Math.max(h, 1);
+    state.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderer.resize(w, h, state.dpr);
+    const rect = computeFlowerRect(state.aspect);
+    if (!isFallback && posterImg) {
+      const fCount = w < 560 ? 5500 : 8500;
+      const mCount = w < 560 ? 600 : 950;
+      const packed = sampleFlowerParticles(posterImg, fCount, mCount, state.aspect, rect);
+      renderer.uploadParticles(packed, rect);
+    } else {
+      renderer.uploadParticles(null, rect);
+    }
+  }
+
+  async function ensureStageReady() {
+    if (initialized) return;
+    if (initPromise) return initPromise;
+
+    initPromise = (async () => {
+      openVideo = document.createElement('video');
+      openVideo.src = 'assets/video/hyacinth-open.mp4';
+      openVideo.muted = true;
+      openVideo.playsInline = true;
+      openVideo.preload = 'auto';
+
+      closeVideo = document.createElement('video');
+      closeVideo.src = 'assets/video/hyacinth-close.mp4';
+      closeVideo.muted = true;
+      closeVideo.playsInline = true;
+      closeVideo.preload = 'auto';
+
+      activeVideo = openVideo;
+      openVideo.addEventListener(
+        'loadedmetadata',
+        () => {
+          if (growthChannel === 'idle') openVideo.currentTime = 0.04;
+        },
+        { once: true }
+      );
+      openVideo.addEventListener('ended', () => {
+        bloomProgress = 1;
+        if (growthChannel === 'grow') {
+          if (state.disperseTarget > 0.5) {
+            setStatus('FULL BLOOM · DISPERSED', 'Full bloom dispersed — clench one fist to reassemble');
+          } else {
+            setStatus('FULL BLOOM', 'Full bloom — open both hands to disperse or clench a fist to close');
+          }
+        }
+      });
+      closeVideo.addEventListener('ended', () => {
+        bloomProgress = 0;
+        if (growthChannel === 'close') {
+          setStatus('BUD · CLOSED', 'Returned to bud — open one hand to grow');
+        }
+      });
+
+      openVideo.load();
+      closeVideo.load();
+
+      posterImg = await loadImage('assets/img/experience-bloom.jpg');
+      try {
+        renderer = new ExperienceWebGLRenderer(canvas, posterImg);
+      } catch {
+        isFallback = true;
+        renderer = new ExperienceCanvas2DRenderer(canvas, posterImg);
       }
-    }
+      initialized = true;
+      rebuildStage();
+    })();
+    return initPromise;
+  }
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    if (!isOpen) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(rebuildStage, 150);
   });
 
-  closeVideo.addEventListener('ended', () => {
-    bloomProgress = 0;
-    if (growthChannel === 'close') {
-      setStatus('BUD · CLOSED', 'Returned to bud — open one hand to grow');
-    }
-  });
-
-  /**
-   * Drive both channels independently so ANY combination works seamlessly:
-   *   - growth: 'grow' (play openVideo forward) | 'close' (play closeVideo forward)
-   *   - disperse: true (disperse into mist) | false (reassemble)
-   */
   function applyChannels({ growth, disperse, card, badge, status, fromClick = false }) {
+    if (!openVideo || !closeVideo) return;
     syncProgressFromVideo();
     highlightCard(card);
     setStatus(badge, status);
 
-    // Channel B: Mist dispersal / reassembly (always updates immediately!)
     state.disperseTarget = disperse ? 1 : 0;
 
-    // Channel A: Growth / Closing (runs in parallel with Channel B!)
     if (growth === 'grow') {
       const wasGrowing = growthChannel === 'grow';
       growthChannel = 'grow';
@@ -816,7 +830,6 @@ async function initOnlineExperience() {
       const startGrow = () => {
         if (growthChannel !== 'grow') return;
         const dur = openVideo.duration || 2.9;
-        // On direct card click of 'grow' while already full bloom, replay from bud for instant feedback
         if (fromClick && card === 'grow' && bloomProgress >= 0.96) {
           bloomProgress = 0;
           openVideo.currentTime = 0.03;
@@ -849,7 +862,6 @@ async function initOnlineExperience() {
       const startClose = () => {
         if (growthChannel !== 'close') return;
         const dur = closeVideo.duration || 2.9;
-        // On direct card click of 'close' while already at bud, replay closing from full bloom
         if (fromClick && bloomProgress <= 0.04) {
           bloomProgress = 1;
           closeVideo.currentTime = 0.02;
@@ -877,18 +889,19 @@ async function initOnlineExperience() {
     }
   }
 
-  // Click any gesture combination card directly in any order
-  gestureCards.forEach((cardEl) => {
-    cardEl.addEventListener('click', () => {
-      const key = cardEl.dataset.expGesture;
+  // Click any combination button inside the modal dock
+  gestureBtns.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const key = btn.dataset.expGesture;
       const preset = CARD_PRESETS[key];
       if (!preset) return;
+      await ensureStageReady();
       manualHold = true;
       applyChannels({ ...preset, card: key, fromClick: true });
     });
   });
 
-  // Webcam + Self-Hosted MediaPipe Hand Landmarker (~15 Hz throttled)
+  // Webcam + Self-Hosted MediaPipe (~15 Hz throttled)
   let camActive = false;
   let camStarting = false;
   let stream = null;
@@ -961,14 +974,14 @@ async function initOnlineExperience() {
     if (!camToggleBtn) return;
     camToggleBtn.classList.toggle('is-active', camActive);
     camToggleBtn.setAttribute('aria-pressed', String(camActive));
-    camToggleBtn.textContent = camStarting ? 'Loading...' : camActive ? 'Stop Camera' : 'Start Camera';
+    camToggleBtn.textContent = camStarting ? 'Loading...' : camActive ? 'Stop' : 'Start Camera';
   }
 
   async function startCamera() {
-    if (camActive || camStarting) return;
+    if (camActive || camStarting || !isOpen) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setNotice('Camera unavailable — click any gesture card on the right');
-      setStatus('SIMULATION READY', 'Click any gesture combination on the right');
+      setNotice('Camera unavailable — click combinations below');
+      setStatus('SIMULATION READY', 'Click any gesture combination below');
       return;
     }
 
@@ -991,7 +1004,7 @@ async function initOnlineExperience() {
         ensureLandmarker(),
       ]);
 
-      if (!camStarting) {
+      if (!camStarting || !isOpen) {
         mediaStream.getTracks().forEach((t) => t.stop());
         return;
       }
@@ -1015,8 +1028,8 @@ async function initOnlineExperience() {
       camStarting = false;
       camActive = false;
       updateCamButton();
-      setNotice('Camera permission declined — click any gesture card on the right');
-      setStatus('SIMULATION READY', 'Click any gesture combination on the right');
+      setNotice('Camera declined — click combinations below');
+      setStatus('SIMULATION READY', 'Click any gesture combination below');
     }
   }
 
@@ -1033,7 +1046,7 @@ async function initOnlineExperience() {
       camVideo.srcObject = null;
     }
     drawSkeleton([]);
-    setNotice('Camera off — click Start Camera or any gesture on the right');
+    setNotice('Camera off — start camera or click below');
     updateCamButton();
   }
 
@@ -1044,14 +1057,15 @@ async function initOnlineExperience() {
     });
   }
 
-  window.addEventListener('pagehide', stopCamera);
-
-  // Subtle stage hover spotlight when no hand is steering
+  // Subtle hover spotlight inside the darkroom theatre
   let pointerHovering = false;
   stageBox.addEventListener(
     'pointermove',
     (e) => {
-      if (state.handLightActive) return;
+      if (state.handLightActive || e.target.closest('.exp-cam-pip')) {
+        pointerHovering = false;
+        return;
+      }
       pointerHovering = true;
       const r = stageBox.getBoundingClientRect();
       const nx = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
@@ -1065,13 +1079,12 @@ async function initOnlineExperience() {
     pointerHovering = false;
   });
 
-  // Render & throttled tracking loop — runs ONLY when #experience is visible
-  let inView = false;
+  // Animation loop — runs ONLY while modal is open & tab visible
   let rafId = 0;
   let lastTs = 0;
 
   function tick(ts) {
-    if (!inView || document.hidden) {
+    if (!isOpen || document.hidden) {
       rafId = 0;
       return;
     }
@@ -1079,7 +1092,6 @@ async function initOnlineExperience() {
     lastTs = ts;
     state.time += dt;
 
-    // 1) Throttled ~15 Hz MediaPipe hand detection
     if (
       camActive &&
       landmarker &&
@@ -1125,8 +1137,7 @@ async function initOnlineExperience() {
           candidateKey = null;
           candidateFrames = 0;
           state.handLightActive = false;
-          if (!manualHold) {
-            // Pause growth/closing right where it is when hands leave camera view
+          if (!manualHold && openVideo && closeVideo) {
             if (!openVideo.paused) {
               openVideo.pause();
               syncProgressFromVideo();
@@ -1147,7 +1158,7 @@ async function initOnlineExperience() {
       }
     }
 
-    if (!openVideo.paused || !closeVideo.paused) {
+    if (openVideo && closeVideo && (!openVideo.paused || !closeVideo.paused)) {
       syncProgressFromVideo();
     }
 
@@ -1167,32 +1178,72 @@ async function initOnlineExperience() {
     stageBox.style.setProperty('--exp-lx', `${lxPct}%`);
     stageBox.style.setProperty('--exp-ly', `${lyPct}%`);
 
-    renderer.render(state, activeVideo);
+    if (renderer) renderer.render(state, activeVideo);
     rafId = requestAnimationFrame(tick);
   }
 
   function startLoop() {
-    if (!rafId && inView && !document.hidden) {
+    if (!rafId && isOpen && !document.hidden) {
       lastTs = 0;
       rafId = requestAnimationFrame(tick);
     }
   }
 
-  const obs = new IntersectionObserver(
-    (entries) => {
-      inView = entries[0]?.isIntersecting ?? false;
-      if (inView) startLoop();
-    },
-    { rootMargin: '120px 0px', threshold: 0 }
-  );
-  obs.observe(section);
+  // Modal Open / Close lifecycle
+  async function openModal(mode, triggerEl) {
+    returnFocusEl = triggerEl || document.activeElement;
+    isOpen = true;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && inView) startLoop();
+    setStatus('READY · ANY COMBINATION', 'Show your hands or click any combination below');
+    updateCamButton();
+
+    await ensureStageReady();
+    if (!isOpen) return;
+    rebuildStage();
+    startLoop();
+
+    if (mode === 'camera') {
+      startCamera();
+    } else if (CARD_PRESETS[mode]) {
+      manualHold = true;
+      applyChannels({ ...CARD_PRESETS[mode], card: mode, fromClick: true });
+    }
+    closeBtn?.focus();
+  }
+
+  function closeModal() {
+    if (!isOpen) return;
+    isOpen = false;
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    stopCamera();
+    if (openVideo) openVideo.pause();
+    if (closeVideo) closeVideo.pause();
+    growthChannel = 'idle';
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
+      returnFocusEl.focus();
+    }
+  }
+
+  openTriggers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openModal(btn.dataset.expOpen || 'camera', btn);
+    });
   });
 
-  setStatus('READY · ANY COMBINATION', 'Enable camera or click any gesture on the right');
-  updateCamButton();
+  closeBtn?.addEventListener('click', closeModal);
+  backdrop?.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen) closeModal();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isOpen) startLoop();
+  });
+  window.addEventListener('pagehide', closeModal);
 }
 
-initOnlineExperience().catch(() => {});
+initOnlineExperience();

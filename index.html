@@ -229,7 +229,7 @@
     </section>
 
     <!-- ================================================================
-         02 · ONLINE EXPERIENCE VERSION (Flower Stage + Webcam beside Guide)
+         02 · ONLINE EXPERIENCE VERSION (Launch Card + Interactive Guide)
          ================================================================ -->
     <section class="section section--experience" id="experience">
       <div class="container">
@@ -245,50 +245,44 @@
           </div>
         </div>
 
-        <!-- Dedicated Darkroom Flower Stage (above Interactive Gesture Guide) -->
-        <div class="exp-stage-wrap reveal">
-          <div class="exp-stage" id="exp-stage">
-            <div class="exp-stage-veil" aria-hidden="true"></div>
-            <canvas class="exp-canvas" id="exp-canvas" aria-label="Interactive Mist Bloom hyacinth stage"></canvas>
-            <span class="exp-badge" id="exp-badge" aria-live="polite">READY · ANY COMBINATION</span>
-          </div>
-        </div>
-
-        <!-- Webcam Recognition Box (left rail, red-circle placement) + Interactive Gesture Guide (right) -->
+        <!-- Exact Red-Circle Layout: Camera Launch Box on left, Interactive Gesture Guide on right -->
         <div class="exp-workspace reveal">
-          <aside class="exp-cam-panel" aria-label="Webcam hand tracking monitor">
+          <div class="exp-launch-card">
             <div class="exp-cam-head">
-              <span class="exp-cam-label">Webcam</span>
-              <button
-                type="button"
-                class="exp-cam-toggle"
-                id="exp-cam-toggle"
-                aria-pressed="false"
-                aria-label="Toggle webcam hand tracking"
+              <span class="exp-cam-label">
+                <span class="exp-live-dot" aria-hidden="true"></span>
+                Live Stage · MediaPipe
+              </span>
+            </div>
+            <button
+              type="button"
+              class="exp-launch-preview"
+              data-exp-open="camera"
+              aria-label="Open Mist Bloom live hand-gesture stage with webcam"
+            >
+              <img
+                src="assets/img/experience-bloom.jpg"
+                width="480"
+                height="640"
+                loading="lazy"
+                decoding="async"
+                alt="Preview of interactive purple hyacinth in Mist Bloom darkroom"
               >
-                Start Camera
-              </button>
-            </div>
-            <div class="exp-cam-box">
-              <video id="exp-cam" autoplay muted playsinline></video>
-              <canvas id="exp-skeleton" width="240" height="180" aria-hidden="true"></canvas>
-              <p class="exp-cam-notice" id="exp-cam-notice">
-                Camera off — click Start Camera or any gesture on the right
-              </p>
-            </div>
-            <p class="exp-cam-status" id="exp-status" aria-live="polite">
-              Enable camera or click any gesture on the right
-            </p>
-          </aside>
+              <span class="exp-launch-overlay">
+                <span class="exp-launch-pill">Open Live Stage ↗</span>
+                <span class="exp-launch-sub">Webcam or click controls · Full darkroom popup</span>
+              </span>
+            </button>
+          </div>
 
           <div class="exp-guide-col">
             <div class="gestures-head">
               <h3 class="sub-heading">Interactive Gesture Guide</h3>
-              <span class="exp-guide-hint mono-num">ANY COMBINATION · CLICK TO PREVIEW</span>
+              <span class="exp-guide-hint mono-num">ANY COMBINATION · CLICK TO LAUNCH</span>
             </div>
             <ol class="gesture-grid">
               <li class="gesture-item">
-                <button type="button" class="gesture-card-btn" data-exp-gesture="grow" aria-pressed="false">
+                <button type="button" class="gesture-card-btn" data-exp-open="grow">
                   <span class="gesture-top">
                     <span class="gesture-step">Grow</span>
                     <svg class="gesture-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
@@ -301,7 +295,7 @@
               </li>
 
               <li class="gesture-item">
-                <button type="button" class="gesture-card-btn" data-exp-gesture="disperse" aria-pressed="false">
+                <button type="button" class="gesture-card-btn" data-exp-open="disperse">
                   <span class="gesture-top">
                     <span class="gesture-step">Grow + Disperse</span>
                     <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
@@ -317,7 +311,7 @@
               </li>
 
               <li class="gesture-item">
-                <button type="button" class="gesture-card-btn" data-exp-gesture="reassemble" aria-pressed="false">
+                <button type="button" class="gesture-card-btn" data-exp-open="reassemble">
                   <span class="gesture-top">
                     <span class="gesture-step">Grow + Reassemble</span>
                     <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
@@ -334,7 +328,7 @@
               </li>
 
               <li class="gesture-item">
-                <button type="button" class="gesture-card-btn" data-exp-gesture="close" aria-pressed="false">
+                <button type="button" class="gesture-card-btn" data-exp-open="close">
                   <span class="gesture-top">
                     <span class="gesture-step">Close + Reassemble</span>
                     <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
@@ -1383,6 +1377,72 @@
       </a>
     </div>
   </footer>
+
+  <!-- Floating Darkroom Online Experience Modal (Full-Viewport Theatre) -->
+  <div class="exp-modal" id="exp-modal" role="dialog" aria-modal="true" aria-label="Mist Bloom live hand-gesture experience" hidden>
+    <div class="exp-modal-backdrop" data-exp-close></div>
+    <div class="exp-modal-shell">
+      <header class="exp-modal-bar">
+        <span class="exp-modal-title">MIST BLOOM · ONLINE EXPERIENCE</span>
+        <span class="exp-badge" id="exp-badge" aria-live="polite">READY · ANY COMBINATION</span>
+        <button type="button" class="lightbox-btn lightbox-close" id="exp-modal-close" aria-label="Close live experience">
+          <span>Close</span>
+          <span class="lightbox-key" aria-hidden="true">ESC</span>
+        </button>
+      </header>
+
+      <div class="exp-stage" id="exp-stage">
+        <div class="exp-stage-veil" aria-hidden="true"></div>
+        <canvas class="exp-canvas" id="exp-canvas" aria-label="Interactive Mist Bloom hyacinth stage"></canvas>
+
+        <!-- Compact Webcam Monitor docked cleanly at bottom-left inside theatre -->
+        <aside class="exp-cam-pip" aria-label="Webcam hand tracking monitor">
+          <div class="exp-cam-head">
+            <span class="exp-cam-label">Webcam</span>
+            <button
+              type="button"
+              class="exp-cam-toggle"
+              id="exp-cam-toggle"
+              aria-pressed="false"
+              aria-label="Toggle webcam hand tracking"
+            >
+              Start Camera
+            </button>
+          </div>
+          <div class="exp-cam-box">
+            <video id="exp-cam" autoplay muted playsinline></video>
+            <canvas id="exp-skeleton" width="240" height="180" aria-hidden="true"></canvas>
+            <p class="exp-cam-notice" id="exp-cam-notice">
+              Camera off — start camera or click below
+            </p>
+          </div>
+          <p class="exp-cam-status" id="exp-status" aria-live="polite">
+            Show your hands or click any combination below
+          </p>
+        </aside>
+      </div>
+
+      <!-- Free-Combination Gesture Dock -->
+      <div class="exp-modal-dock" role="group" aria-label="Gesture combinations">
+        <button type="button" class="exp-dock-btn" data-exp-gesture="grow" aria-pressed="false">
+          <span class="exp-dock-kicker">Grow</span>
+          <span class="exp-dock-name">1 Open Hand</span>
+        </button>
+        <button type="button" class="exp-dock-btn" data-exp-gesture="disperse" aria-pressed="false">
+          <span class="exp-dock-kicker">Grow + Disperse</span>
+          <span class="exp-dock-name">2 Open Hands</span>
+        </button>
+        <button type="button" class="exp-dock-btn" data-exp-gesture="reassemble" aria-pressed="false">
+          <span class="exp-dock-kicker">Grow + Reassemble</span>
+          <span class="exp-dock-name">1 Fist + 1 Open</span>
+        </button>
+        <button type="button" class="exp-dock-btn" data-exp-gesture="close" aria-pressed="false">
+          <span class="exp-dock-kicker">Close + Reassemble</span>
+          <span class="exp-dock-name">1 or 2 Fists</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Unified Accessible Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
