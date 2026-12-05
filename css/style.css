@@ -1675,10 +1675,6 @@ ul {
   color: var(--accent);
 }
 
-.ref-doc-link {
-  margin-top: 1.5rem;
-}
-
 .thanks-block,
 .credits-block {
   margin-top: clamp(2.5rem, 5vw, 3.75rem);
