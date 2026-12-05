@@ -1,55 +1,23 @@
-/**
- * Mist Bloom — Online Experience Version (Free-Combination 2-Channel Gesture Engine)
- *
- * Mirrors the physical TouchDesigner installation's exact two-branch CHOP architecture:
- *   - Channel A (Growth / Closing):
- *       * At least 1 open palm  -> Grow forward smoothly (assets/video/hyacinth-open.mp4)
- *       * Only fist(s) (1 or 2) -> Retract / close smoothly (assets/video/hyacinth-close.mp4)
- *   - Channel B (Mist Dispersal / Reassembly):
- *       * 2 open palms          -> Disperse into swirling WebGL2 mist particles
- *       * Any other hand state  -> Reassemble particles onto the flower
- *
- * Every hand combination works freely in any order:
- *   - 1 open hand        -> Grow + Solid
- *   - 1 fist             -> Close + Reassemble
- *   - 2 open hands       -> Grow + Disperse simultaneously
- *   - 1 open + 1 fist    -> Grow + Reassemble
- *   - 2 fists            -> Close + Reassemble
- */
-
-const HAND_CONNECTIONS = [
-  [0, 1], [1, 2], [2, 3], [3, 4],
-  [0, 5], [5, 6], [6, 7], [7, 8],
-  [5, 9], [9, 10], [10, 11], [11, 12],
-  [9, 13], [13, 14], [14, 15], [15, 16],
-  [13, 17], [17, 18], [18, 19], [19, 20],
-  [0, 17],
-];
-
 const CARD_PRESETS = {
   grow: {
     growth: 'grow',
     disperse: false,
-    badge: '1 OPEN · GROWING',
-    status: '1 open hand — growing forward',
+    badge: 'GROWING',
   },
   disperse: {
     growth: 'grow',
     disperse: true,
-    badge: '2 OPEN · GROWING + DISPERSING',
-    status: '2 open hands — growing & dispersing into mist',
+    badge: 'GROWING · DISPERSING',
   },
   reassemble: {
     growth: 'grow',
     disperse: false,
-    badge: '1 FIST + 1 OPEN · GROWING + REASSEMBLING',
-    status: '1 fist + 1 open — reassembling & growing',
+    badge: 'GROWING · REASSEMBLING',
   },
   close: {
     growth: 'close',
     disperse: false,
-    badge: 'FIST · CLOSING + REASSEMBLING',
-    status: 'Fist — reassembling & retracting to bud',
+    badge: 'CLOSING · REASSEMBLING',
   },
 };
 
@@ -58,110 +26,6 @@ const smoothstep = (e0, e1, x) => {
   const t = clamp((x - e0) / (e1 - e0), 0, 1);
   return t * t * (3 - 2 * t);
 };
-
-function dist2(a, b) {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
-/** Classify 21 hand landmarks as 'open', 'fist', or 'neutral'. */
-function classifyHand(lm) {
-  const wrist = lm[0];
-  let openFingers = 0;
-  let curledFingers = 0;
-  // Index, middle, ring, pinky: [mcp, pip, tip]
-  const fingers = [
-    [5, 6, 8],
-    [9, 10, 12],
-    [13, 14, 16],
-    [17, 18, 20],
-  ];
-  for (const [mcpIdx, pipIdx, tipIdx] of fingers) {
-    const tipDist = dist2(lm[tipIdx], wrist);
-    const pipDist = dist2(lm[pipIdx], wrist);
-    const mcpDist = dist2(lm[mcpIdx], wrist);
-    if (tipDist > pipDist * 1.12) {
-      openFingers += 1;
-    } else if (tipDist < pipDist * 1.04 || tipDist < mcpDist * 1.18) {
-      curledFingers += 1;
-    }
-  }
-  if (openFingers >= 3) return 'open';
-  if (curledFingers >= 3) return 'fist';
-  return 'neutral';
-}
-
-/**
- * Evaluate both orthogonal channels from any 1- or 2-hand combination:
- *   - 2 open hands     -> growth: 'grow',  disperse: true,  card: 'disperse'
- *   - 1 open + 1 fist  -> growth: 'grow',  disperse: false, card: 'reassemble'
- *   - 1 open hand      -> growth: 'grow',  disperse: false, card: 'grow'
- *   - 2 fists          -> growth: 'close', disperse: false, card: 'close'
- *   - 1 fist           -> growth: 'close', disperse: false, card: 'close'
- */
-function resolveGesture(hands, gestures = []) {
-  if (!hands || !hands.length) return null;
-  let openCount = 0;
-  let fistCount = 0;
-  for (let i = 0; i < hands.length; i += 1) {
-    const category = gestures[i]?.[0]?.categoryName;
-    let kind = 'neutral';
-    if (category === 'Open_Palm') kind = 'open';
-    else if (category === 'Closed_Fist') kind = 'fist';
-    else if (!category || category === 'None') kind = classifyHand(hands[i]);
-    if (kind === 'open') openCount += 1;
-    else if (kind === 'fist') fistCount += 1;
-  }
-  if (openCount === 0 && fistCount === 0) return null;
-
-  if (openCount >= 2) {
-    return {
-      key: '2open',
-      card: 'disperse',
-      growth: 'grow',
-      disperse: true,
-      badge: '2 OPEN · GROWING + DISPERSING',
-      status: '2 open hands — growing & dispersing into mist',
-    };
-  }
-  if (openCount >= 1 && fistCount >= 1) {
-    return {
-      key: '1open1fist',
-      card: 'reassemble',
-      growth: 'grow',
-      disperse: false,
-      badge: '1 FIST + 1 OPEN · GROWING + REASSEMBLING',
-      status: '1 fist + 1 open — reassembling & growing',
-    };
-  }
-  if (openCount === 1) {
-    return {
-      key: '1open',
-      card: 'grow',
-      growth: 'grow',
-      disperse: false,
-      badge: '1 OPEN · GROWING',
-      status: '1 open hand — growing forward',
-    };
-  }
-  if (fistCount >= 2) {
-    return {
-      key: '2fist',
-      card: 'close',
-      growth: 'close',
-      disperse: false,
-      badge: '2 FISTS · CLOSING + REASSEMBLING',
-      status: '2 fists — reassembling & closing to bud',
-    };
-  }
-  return {
-    key: '1fist',
-    card: 'close',
-    growth: 'close',
-    disperse: false,
-    badge: '1 FIST · CLOSING',
-    status: '1 fist — closing smoothly to bud',
-  };
-}
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -656,11 +520,6 @@ function initOnlineExperience() {
   const badgeEl = document.getElementById('exp-badge');
   const closeBtn = document.getElementById('exp-modal-close');
   const backdrop = modal?.querySelector('[data-exp-close]');
-  const camToggleBtn = document.getElementById('exp-cam-toggle');
-  const camVideo = document.getElementById('exp-cam');
-  const skelCanvas = document.getElementById('exp-skeleton');
-  const camNotice = document.getElementById('exp-cam-notice');
-  const camStatus = document.getElementById('exp-status');
   const openTriggers = Array.from(document.querySelectorAll('[data-exp-open]'));
   const gestureBtns = Array.from(document.querySelectorAll('[data-exp-gesture]'));
 
@@ -681,9 +540,6 @@ function initOnlineExperience() {
   let returnFocusEl = null;
   let bloomProgress = 0; // 0 = bud, 1 = full bloom
   let growthChannel = 'idle'; // 'idle' | 'grow' | 'close'
-  let activeCard = '';
-  let appliedWebcamKey = '';
-  let manualHold = false;
 
   const state = {
     disperse: 0,
@@ -696,31 +552,18 @@ function initOnlineExperience() {
     targetLightX: 0,
     targetLightY: 0.08,
     lightRadius: 0.82,
-    handLightActive: false,
   };
 
-  function setStatus(badgeText, statusText) {
+  function setStatus(badgeText) {
     if (badgeEl && badgeText) badgeEl.textContent = badgeText;
-    if (camStatus && statusText) camStatus.textContent = statusText;
   }
 
   function highlightCard(cardKey) {
-    activeCard = cardKey;
     gestureBtns.forEach((btn) => {
       const active = btn.dataset.expGesture === cardKey;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
-  }
-
-  function setNotice(text) {
-    if (!camNotice) return;
-    if (text) {
-      camNotice.textContent = text;
-      camNotice.hidden = false;
-    } else {
-      camNotice.hidden = true;
-    }
   }
 
   function syncProgressFromVideo() {
@@ -779,16 +622,16 @@ function initOnlineExperience() {
         bloomProgress = 1;
         if (growthChannel === 'grow') {
           if (state.disperseTarget > 0.5) {
-            setStatus('FULL BLOOM · DISPERSED', 'Full bloom dispersed — clench one fist to reassemble');
+            setStatus('FULL BLOOM · DISPERSED');
           } else {
-            setStatus('FULL BLOOM', 'Full bloom — open both hands to disperse or clench a fist to close');
+            setStatus('FULL BLOOM');
           }
         }
       });
       closeVideo.addEventListener('ended', () => {
         bloomProgress = 0;
         if (growthChannel === 'close') {
-          setStatus('BUD · CLOSED', 'Returned to bud — open one hand to grow');
+          setStatus('BUD · CLOSED');
         }
       });
 
@@ -818,11 +661,11 @@ function initOnlineExperience() {
     resizeTimer = window.setTimeout(rebuildStage, 150);
   });
 
-  function applyChannels({ growth, disperse, card, badge, status, fromClick = false }) {
+  function applyChannels({ growth, disperse, card, badge, fromClick = false }) {
     if (!openVideo || !closeVideo) return;
     syncProgressFromVideo();
     highlightCard(card);
-    setStatus(badge, status);
+    setStatus(badge);
 
     state.disperseTarget = disperse ? 1 : 0;
 
@@ -881,7 +724,7 @@ function initOnlineExperience() {
           if (closeVideo.currentTime < dur - 0.12) {
             closeVideo.currentTime = Math.max(0, dur - 0.04);
           }
-          setStatus('BUD · CLOSED', 'Returned to bud — open one hand to grow');
+          setStatus('BUD · CLOSED');
           return;
         }
         if (!wasClosing || closeVideo.paused) {
@@ -905,226 +748,15 @@ function initOnlineExperience() {
       const preset = CARD_PRESETS[key];
       if (!preset) return;
       await ensureStageReady();
-      manualHold = true;
-      appliedWebcamKey = '';
       applyChannels({ ...preset, card: key, fromClick: true });
     });
   });
-
-  // Webcam + Self-Hosted MediaPipe (~14 Hz throttled, CPU XNNPACK to prevent WebGL GPU contention/flicker)
-  let camActive = false;
-  let camStarting = false;
-  let cameraRequest = 0;
-  let stream = null;
-  let gestureRecognizer = null;
-  let gestureRecognizerPromise = null;
-  let lastDetectMs = 0;
-  let lastCamVideoTime = -1;
-  let candidateKey = null;
-  let candidateFrames = 0;
-  let emptyFrames = 0;
-  const DETECT_INTERVAL_MS = 72;
-
-  // Match the SDK's same-origin fetches so it consumes the in-flight responses.
-  function preloadHandAsset(url) {
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = 'fetch';
-    link.crossOrigin = 'anonymous';
-    link.href = url;
-    document.head.appendChild(link);
-    return link;
-  }
-
-  function ensureGestureRecognizer() {
-    if (gestureRecognizer) return Promise.resolve(gestureRecognizer);
-    if (gestureRecognizerPromise) return gestureRecognizerPromise;
-
-    gestureRecognizerPromise = (async () => {
-      const modelUrl = 'assets/vendor/mediapipe/gesture_recognizer.task';
-      const hints = [preloadHandAsset(modelUrl)];
-      try {
-        const mp = await import('../assets/vendor/mediapipe/vision_bundle.mjs');
-        const vision = await mp.FilesetResolver.forVisionTasks('assets/vendor/mediapipe/wasm');
-        hints.push(preloadHandAsset(vision.wasmBinaryPath));
-        gestureRecognizer = await mp.GestureRecognizer.createFromOptions(vision, {
-          baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
-          runningMode: 'VIDEO',
-          numHands: 2,
-          minHandDetectionConfidence: 0.55,
-          minHandPresenceConfidence: 0.55,
-          minTrackingConfidence: 0.55,
-        });
-        return gestureRecognizer;
-      } finally {
-        hints.forEach(link => link.remove());
-      }
-    })().catch((err) => {
-      gestureRecognizerPromise = null;
-      throw err;
-    });
-    return gestureRecognizerPromise;
-  }
-
-  function warmHandTracking() {
-    const connection = navigator.connection;
-    if (connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType)) return;
-    ensureGestureRecognizer().catch(() => {}); // An explicit camera start can retry.
-  }
-
-  const expSection = document.getElementById('experience');
-  if (expSection && 'IntersectionObserver' in window) {
-    const warmObs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          warmHandTracking();
-          warmObs.disconnect();
-        }
-      },
-      { rootMargin: '1200px 0px', threshold: 0 }
-    );
-    warmObs.observe(expSection);
-  }
-  document.querySelectorAll('a[href="#experience"], [data-exp-open="camera"]').forEach((el) => {
-    for (const event of ['pointerenter', 'focus', 'pointerdown']) {
-      el.addEventListener(event, warmHandTracking, { once: true, passive: true });
-    }
-  });
-
-  function drawSkeleton(hands) {
-    if (!skelCanvas) return;
-    const ctx = skelCanvas.getContext('2d');
-    const w = skelCanvas.width;
-    const h = skelCanvas.height;
-    ctx.clearRect(0, 0, w, h);
-    if (!hands || !hands.length) return;
-
-    ctx.strokeStyle = 'rgba(201, 167, 255, 0.88)';
-    ctx.lineWidth = 1.5;
-    ctx.fillStyle = '#ece9e4';
-    for (const lm of hands) {
-      for (const [a, b] of HAND_CONNECTIONS) {
-        ctx.beginPath();
-        ctx.moveTo((1 - lm[a].x) * w, lm[a].y * h);
-        ctx.lineTo((1 - lm[b].x) * w, lm[b].y * h);
-        ctx.stroke();
-      }
-      for (const pt of lm) {
-        ctx.beginPath();
-        ctx.arc((1 - pt.x) * w, pt.y * h, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-
-  function updateCamButton() {
-    if (!camToggleBtn) return;
-    camToggleBtn.classList.toggle('is-active', camActive);
-    camToggleBtn.setAttribute('aria-pressed', String(camActive));
-    camToggleBtn.textContent = camStarting ? 'Loading...' : camActive ? 'Stop' : 'Start Camera';
-  }
-
-  async function startCamera() {
-    if (camActive || camStarting || !isOpen) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setNotice('Camera unavailable — click combinations below');
-      setStatus('SIMULATION READY', 'Click any gesture combination below');
-      return;
-    }
-
-    camStarting = true;
-    const request = ++cameraRequest;
-    updateCamButton();
-    setNotice('Opening webcam...');
-    setStatus('STARTING CAMERA', 'Requesting webcam access...');
-
-    // Kick off model load in parallel (or reuse in-flight background warmup) without blocking webcam display!
-    const modelReady = ensureGestureRecognizer().catch(() => null);
-
-    try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'user',
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-          frameRate: { ideal: 24, max: 30 },
-        },
-        audio: false,
-      });
-
-      if (request !== cameraRequest) {
-        mediaStream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-
-      stream = mediaStream;
-      camActive = true;
-      camStarting = false;
-      manualHold = false;
-      appliedWebcamKey = '';
-      lastCamVideoTime = -1;
-      candidateKey = null;
-      candidateFrames = 0;
-
-      if (camVideo) {
-        camVideo.srcObject = stream;
-        await camVideo.play().catch(() => {});
-      }
-      if (request !== cameraRequest) return;
-      setNotice('');
-      updateCamButton();
-
-      if (!gestureRecognizer) {
-        setStatus('LOADING HAND MODEL...', 'Camera live — loading hand model (first visit ~10 MB)...');
-      }
-      const tracker = await modelReady;
-      if (request !== cameraRequest) return;
-      if (tracker) setStatus('CAMERA LIVE · SHOW HANDS', 'Show your hands in any combination');
-      else setStatus('MODEL FAILED · USE BUTTONS', 'Hand model failed to load — click combinations below');
-    } catch {
-      if (request !== cameraRequest) return;
-      camStarting = false;
-      camActive = false;
-      updateCamButton();
-      setNotice('Camera declined — click combinations below');
-      setStatus('SIMULATION READY', 'Click any gesture combination below');
-    }
-  }
-
-  function stopCamera() {
-    ++cameraRequest;
-    camStarting = false;
-    camActive = false;
-    state.handLightActive = false;
-    if (stream) {
-      stream.getTracks().forEach((t) => t.stop());
-      stream = null;
-    }
-    if (camVideo) {
-      camVideo.pause();
-      camVideo.srcObject = null;
-    }
-    drawSkeleton([]);
-    setNotice('Camera off — start camera or click below');
-    updateCamButton();
-  }
-
-  if (camToggleBtn) {
-    camToggleBtn.addEventListener('click', () => {
-      if (camActive || camStarting) stopCamera();
-      else startCamera();
-    });
-  }
 
   // Subtle hover spotlight inside the darkroom theatre
   let pointerHovering = false;
   stageBox.addEventListener(
     'pointermove',
     (e) => {
-      if (state.handLightActive || e.target.closest('.exp-cam-pip')) {
-        pointerHovering = false;
-        return;
-      }
       pointerHovering = true;
       const r = stageBox.getBoundingClientRect();
       const nx = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
@@ -1151,89 +783,15 @@ function initOnlineExperience() {
     lastTs = ts;
     state.time += dt;
 
-    if (
-      camActive &&
-      gestureRecognizer &&
-      camVideo &&
-      camVideo.readyState >= 2 &&
-      ts - lastDetectMs >= DETECT_INTERVAL_MS &&
-      camVideo.currentTime !== lastCamVideoTime
-    ) {
-      lastDetectMs = ts;
-      lastCamVideoTime = camVideo.currentTime;
-      try {
-        const res = gestureRecognizer.recognizeForVideo(camVideo, ts);
-        const hands = res?.landmarks || [];
-        drawSkeleton(hands);
-
-        if (hands.length > 0) {
-          let cx = 0;
-          let cy = 0;
-          for (const lm of hands) {
-            cx += 1 - lm[9].x;
-            cy += lm[9].y;
-          }
-          cx /= hands.length;
-          cy /= hands.length;
-          state.handLightActive = true;
-          state.targetLightX = clamp(cx * 2 - 1, -1, 1) * state.aspect;
-          state.targetLightY = clamp(1 - cy * 2, -1, 1);
-        }
-
-        const detected = resolveGesture(hands, res?.gestures);
-        if (detected) {
-          emptyFrames = 0;
-          manualHold = false;
-          if (detected.key === candidateKey) {
-            candidateFrames += 1;
-            // Apply once per gesture change to avoid repeated video seeking.
-            if (candidateFrames >= 3 && appliedWebcamKey !== detected.key) {
-              appliedWebcamKey = detected.key;
-              applyChannels({ ...detected, fromClick: false });
-            }
-          } else {
-            candidateKey = detected.key;
-            candidateFrames = 1;
-          }
-        } else {
-          candidateKey = null;
-          candidateFrames = 0;
-          emptyFrames += 1;
-          // 5-frame (~360ms) grace period prevents brief tracking drops from strobing UI or playback
-          if (emptyFrames >= 5) {
-            appliedWebcamKey = '';
-            if (!hands.length) state.handLightActive = false;
-            if (!manualHold && openVideo && closeVideo) {
-              if (!openVideo.paused) {
-                openVideo.pause();
-                syncProgressFromVideo();
-              }
-              if (!closeVideo.paused) {
-                closeVideo.pause();
-                syncProgressFromVideo();
-              }
-              if (growthChannel !== 'idle') {
-                growthChannel = 'idle';
-                setStatus('PAUSED · SHOW HANDS', 'Show your hands in any combination');
-                if (activeCard) highlightCard('');
-              }
-            }
-          }
-        }
-      } catch {
-        // Ignore transient MediaPipe frame timestamp collisions
-      }
-    }
-
     if (openVideo && closeVideo && (!openVideo.paused || !closeVideo.paused)) {
       syncProgressFromVideo();
     }
 
-    if (!state.handLightActive && !pointerHovering) {
+    if (!pointerHovering) {
       state.targetLightX = Math.sin(state.time * 0.45) * 0.22;
       state.targetLightY = 0.08 + Math.cos(state.time * 0.6) * 0.12;
     }
-    const lerp = state.handLightActive || pointerHovering ? Math.min(dt * 9.5, 0.3) : Math.min(dt * 3.0, 0.1);
+    const lerp = pointerHovering ? Math.min(dt * 9.5, 0.3) : Math.min(dt * 3.0, 0.1);
     state.lightX += (state.targetLightX - state.lightX) * lerp;
     state.lightY += (state.targetLightY - state.lightY) * lerp;
 
@@ -1264,17 +822,13 @@ function initOnlineExperience() {
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
 
-    setStatus('READY · ANY COMBINATION', 'Show your hands or click any combination below');
-    updateCamButton();
-
-    if (mode === 'camera') startCamera();
+    setStatus('READY · SELECT A CONTROL');
     await ensureStageReady();
     if (!isOpen || opening !== modalOpening) return;
     rebuildStage();
     startLoop();
 
     if (CARD_PRESETS[mode]) {
-      manualHold = true;
       applyChannels({ ...CARD_PRESETS[mode], card: mode, fromClick: true });
     }
     closeBtn?.focus();
@@ -1285,11 +839,9 @@ function initOnlineExperience() {
     isOpen = false;
     cancelAnimationFrame(rafId);
     rafId = 0;
-    stopCamera();
     if (openVideo) openVideo.pause();
     if (closeVideo) closeVideo.pause();
     growthChannel = 'idle';
-    appliedWebcamKey = '';
     modal.hidden = true;
     document.body.style.overflow = '';
     if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
@@ -1299,7 +851,7 @@ function initOnlineExperience() {
 
   openTriggers.forEach((btn) => {
     btn.addEventListener('click', () => {
-      openModal(btn.dataset.expOpen || 'camera', btn);
+      openModal(btn.dataset.expOpen || 'simulation', btn);
     });
   });
 

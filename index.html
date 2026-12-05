@@ -14,7 +14,7 @@
   <link rel="preload" href="assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
   <a class="skip-link" href="#artwork">Skip to content</a>
@@ -220,18 +220,16 @@
           <div class="section-title-col">
             <h2 class="section-title">ONLINE SIMULATION</h2>
             <p class="section-note">
-              Browser edition of the physical installation. Two independent hand controls work in any combination:
-              opening or clenching one hand drives growth and closing, while opening both hands scatters the bloom
-              into mist and closing either hand brings the particles back together.
+              Explore a browser simulation of the installation. Click a card to see how each gesture affects the flower and mist.
             </p>
           </div>
         </div>
 
-        <!-- Exact Red-Circle Layout: Camera Launch Box on left, Interactive Gesture Guide on right -->
+        <!-- Simulation launch and gesture guide -->
         <div class="exp-workspace reveal">
           <div class="exp-launch-card">
-            <div class="exp-cam-head">
-              <span class="exp-cam-label">
+            <div class="exp-launch-head">
+              <span class="exp-launch-label">
                 <span class="exp-live-dot" aria-hidden="true"></span>
                 Online Simulation Version
               </span>
@@ -239,8 +237,8 @@
             <button
               type="button"
               class="exp-launch-preview"
-              data-exp-open="camera"
-              aria-label="Open the Mist Bloom online simulation with webcam"
+              data-exp-open="simulation"
+              aria-label="Open the Mist Bloom online simulation"
             >
               <img
                 src="assets/img/experience-bloom.jpg"
@@ -252,15 +250,15 @@
               >
               <span class="exp-launch-overlay">
                 <span class="exp-launch-pill">Open Simulation ↗</span>
-                <span class="exp-launch-sub">Webcam or click controls · Full-screen darkroom</span>
+                <span class="exp-launch-sub">Click controls · Full-screen darkroom</span>
               </span>
             </button>
           </div>
 
           <div class="exp-guide-col">
             <div class="gestures-head">
-              <h3 class="sub-heading">Interactive Gesture Guide</h3>
-              <span class="exp-guide-hint mono-num">ANY COMBINATION · CLICK TO LAUNCH</span>
+              <h3 class="sub-heading">Interactive Simulation Guide</h3>
+              <span class="exp-guide-hint mono-num">CLICK A CARD TO SIMULATE</span>
             </div>
             <ol class="gesture-grid">
               <li class="gesture-item">
@@ -272,7 +270,7 @@
                     </svg>
                   </span>
                   <span class="gesture-title">One open hand</span>
-                  <span class="gesture-desc">Open one palm. The flower grows smoothly from bud to full bloom.</span>
+                  <span class="gesture-desc">Simulate one open hand. The flower grows from bud to bloom.</span>
                 </button>
               </li>
 
@@ -288,7 +286,7 @@
                     </svg>
                   </span>
                   <span class="gesture-title">Two open hands</span>
-                  <span class="gesture-desc">Open both palms. The flower continues growing while dissolving into swirling mist.</span>
+                  <span class="gesture-desc">Simulate two open hands. The flower grows and dissolves into mist.</span>
                 </button>
               </li>
 
@@ -305,7 +303,7 @@
                     </svg>
                   </span>
                   <span class="gesture-title">One fist + one open</span>
-                  <span class="gesture-desc">Keep one palm open and clench the other into a fist. Mist reassembles as the flower continues growing.</span>
+                  <span class="gesture-desc">Simulate one fist and one open hand. Mist reassembles as the flower grows.</span>
                 </button>
               </li>
 
@@ -323,7 +321,7 @@
                     </svg>
                   </span>
                   <span class="gesture-title">One or both fists</span>
-                  <span class="gesture-desc">Clench one or both hands into a fist. Mist reassembles as the flower retracts back to bud.</span>
+                  <span class="gesture-desc">Simulate one or two fists. Mist reassembles as the flower closes.</span>
                 </button>
               </li>
             </ol>
@@ -1355,13 +1353,13 @@
   </footer>
 
   <!-- Floating Darkroom Online Experience Modal (Full-Viewport Theatre) -->
-  <div class="exp-modal" id="exp-modal" role="dialog" aria-modal="true" aria-label="Mist Bloom live hand-gesture experience" hidden>
+  <div class="exp-modal" id="exp-modal" role="dialog" aria-modal="true" aria-label="Mist Bloom online simulation" hidden>
     <div class="exp-modal-backdrop" data-exp-close></div>
     <div class="exp-modal-shell">
       <header class="exp-modal-bar">
         <span class="exp-modal-title">MIST BLOOM · ONLINE SIMULATION</span>
-        <span class="exp-badge" id="exp-badge" aria-live="polite">READY · ANY COMBINATION</span>
-        <button type="button" class="lightbox-btn lightbox-close" id="exp-modal-close" aria-label="Close live experience">
+        <span class="exp-badge" id="exp-badge" aria-live="polite">READY · SELECT A CONTROL</span>
+        <button type="button" class="lightbox-btn lightbox-close" id="exp-modal-close" aria-label="Close simulation">
           <span>Close</span>
           <span class="lightbox-key" aria-hidden="true">ESC</span>
         </button>
@@ -1370,36 +1368,10 @@
       <div class="exp-stage" id="exp-stage">
         <div class="exp-stage-veil" aria-hidden="true"></div>
         <canvas class="exp-canvas" id="exp-canvas" aria-label="Interactive Mist Bloom hyacinth stage"></canvas>
-
-        <!-- Compact Webcam Monitor docked cleanly at bottom-left inside theatre -->
-        <aside class="exp-cam-pip" aria-label="Webcam hand tracking monitor">
-          <div class="exp-cam-head">
-            <span class="exp-cam-label">Webcam</span>
-            <button
-              type="button"
-              class="exp-cam-toggle"
-              id="exp-cam-toggle"
-              aria-pressed="false"
-              aria-label="Toggle webcam hand tracking"
-            >
-              Start Camera
-            </button>
-          </div>
-          <div class="exp-cam-box">
-            <video id="exp-cam" autoplay muted playsinline></video>
-            <canvas id="exp-skeleton" width="240" height="180" aria-hidden="true"></canvas>
-            <p class="exp-cam-notice" id="exp-cam-notice">
-              Camera off — start camera or click below
-            </p>
-          </div>
-          <p class="exp-cam-status" id="exp-status" aria-live="polite">
-            Show your hands or click any combination below
-          </p>
-        </aside>
       </div>
 
       <!-- Free-Combination Gesture Dock -->
-      <div class="exp-modal-dock" role="group" aria-label="Gesture combinations">
+      <div class="exp-modal-dock" role="group" aria-label="Simulation controls">
         <button type="button" class="exp-dock-btn" data-exp-gesture="grow" aria-pressed="false">
           <span class="exp-dock-kicker">Grow</span>
           <span class="exp-dock-name">1 Open Hand</span>
@@ -1451,7 +1423,7 @@
   </div>
 
   <script type="module" src="js/particles.js?v=6"></script>
-  <script type="module" src="js/experience.js?v=6"></script>
+  <script type="module" src="js/experience.js?v=7"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
