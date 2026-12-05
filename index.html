@@ -14,7 +14,7 @@
   <link rel="preload" href="assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
   <a class="skip-link" href="#artwork">Skip to content</a>
@@ -237,6 +237,22 @@
               </li>
 
               <li class="gesture-item">
+                <button type="button" class="gesture-card-btn" data-exp-open="close-single">
+                  <span class="gesture-top">
+                    <span class="gesture-step">Close</span>
+                    <svg class="gesture-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+                      <g transform="translate(8 0)">
+                        <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
+                        <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                      </g>
+                    </svg>
+                  </span>
+                  <span class="gesture-title">One fist</span>
+                  <span class="gesture-desc">Simulate one closed hand. The flower reverses toward the bud.</span>
+                </button>
+              </li>
+
+              <li class="gesture-item">
                 <button type="button" class="gesture-card-btn" data-exp-open="disperse">
                   <span class="gesture-top">
                     <span class="gesture-step">Grow + Disperse</span>
@@ -253,9 +269,9 @@
               </li>
 
               <li class="gesture-item">
-                <button type="button" class="gesture-card-btn" data-exp-open="reassemble">
+                <button type="button" class="gesture-card-btn" data-exp-open="close-disperse">
                   <span class="gesture-top">
-                    <span class="gesture-step">Grow + Reassemble</span>
+                    <span class="gesture-step">Close + Disperse</span>
                     <svg class="gesture-svg" viewBox="0 0 88 48" fill="none" aria-hidden="true">
                       <rect x="13" y="18" width="22" height="17" rx="6" stroke="currentColor" stroke-width="1.35"/>
                       <path d="M18 18v7m5-7v7m5-7v7M14 27h14c2 0 3.5-1.4 3.5-3.2M17 35v7m14-7v7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
@@ -265,7 +281,7 @@
                     </svg>
                   </span>
                   <span class="gesture-title">One fist + one open</span>
-                  <span class="gesture-desc">Simulate one fist and one open hand. Mist reassembles as the flower grows.</span>
+                  <span class="gesture-desc">Simulate one fist and one open hand. The flower closes and dissolves into mist.</span>
                 </button>
               </li>
 
@@ -282,8 +298,8 @@
                       </g>
                     </svg>
                   </span>
-                  <span class="gesture-title">One or both fists</span>
-                  <span class="gesture-desc">Simulate one or two fists. Mist reassembles as the flower closes.</span>
+                  <span class="gesture-title">Two fists</span>
+                  <span class="gesture-desc">Simulate two closed hands. Mist reassembles as the flower closes.</span>
                 </button>
               </li>
             </ol>
@@ -1338,17 +1354,21 @@
           <span class="exp-dock-kicker">Grow</span>
           <span class="exp-dock-name">1 Open Hand</span>
         </button>
+        <button type="button" class="exp-dock-btn" data-exp-gesture="close-single" aria-pressed="false">
+          <span class="exp-dock-kicker">Close</span>
+          <span class="exp-dock-name">1 Fist</span>
+        </button>
         <button type="button" class="exp-dock-btn" data-exp-gesture="disperse" aria-pressed="false">
           <span class="exp-dock-kicker">Grow + Disperse</span>
           <span class="exp-dock-name">2 Open Hands</span>
         </button>
-        <button type="button" class="exp-dock-btn" data-exp-gesture="reassemble" aria-pressed="false">
-          <span class="exp-dock-kicker">Grow + Reassemble</span>
+        <button type="button" class="exp-dock-btn" data-exp-gesture="close-disperse" aria-pressed="false">
+          <span class="exp-dock-kicker">Close + Disperse</span>
           <span class="exp-dock-name">1 Fist + 1 Open</span>
         </button>
         <button type="button" class="exp-dock-btn" data-exp-gesture="close" aria-pressed="false">
           <span class="exp-dock-kicker">Close + Reassemble</span>
-          <span class="exp-dock-name">1 or 2 Fists</span>
+          <span class="exp-dock-name">2 Fists</span>
         </button>
       </div>
     </div>
@@ -1385,7 +1405,7 @@
   </div>
 
   <script type="module" src="js/particles.js?v=6"></script>
-  <script type="module" src="js/experience.js?v=7"></script>
+  <script type="module" src="js/experience.js?v=9"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

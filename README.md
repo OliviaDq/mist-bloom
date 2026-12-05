@@ -26,7 +26,7 @@ Drag this entire directory onto [app.netlify.com/drop](https://app.netlify.com/d
 
 ## Structure & where to edit
 
-- `index.html` — All copy, exhibition metadata, 4-step gesture guide, 14 production schedule entries, 19 visitor gallery images, artist profiles (`<!-- TODO: bio -->` placeholders ready for bios), slides links, references, and AI statement.
+- `index.html` — All copy, exhibition metadata, 5-combination gesture guide, 14 production schedule entries, 19 visitor gallery images, artist profiles (`<!-- TODO: bio -->` placeholders ready for bios), slides links, references, and AI statement.
 - `css/style.css` — Palette tokens (`:root`), typography (`Archivo Black`, `Inter`, `JetBrains Mono`), hero theatre styling, and flat editorial layout.
 - `js/particles.js` — WebGL2 scroll-driven hero particle choreography (real hyacinth `assets/img/flower.png` → curl-noise mist dispersal → `MIST BLOOM` wordmark reassembly, pointer mist repulsion, Canvas2D fallback, reduced-motion handling).
 - `js/main.js` — Header transition, active nav tracking, mobile menu, scroll reveals, offscreen-paused ambient video, and keyboard/swipe lightbox.

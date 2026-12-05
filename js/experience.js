@@ -1,18 +1,21 @@
 const CARD_PRESETS = {
   grow: {
     growth: 'grow',
-    disperse: false,
     badge: 'GROWING',
+  },
+  'close-single': {
+    growth: 'close',
+    badge: 'CLOSING',
   },
   disperse: {
     growth: 'grow',
     disperse: true,
     badge: 'GROWING · DISPERSING',
   },
-  reassemble: {
-    growth: 'grow',
-    disperse: false,
-    badge: 'GROWING · REASSEMBLING',
+  'close-disperse': {
+    growth: 'close',
+    disperse: true,
+    badge: 'CLOSING · DISPERSING',
   },
   close: {
     growth: 'close',
@@ -631,7 +634,7 @@ function initOnlineExperience() {
       closeVideo.addEventListener('ended', () => {
         bloomProgress = 0;
         if (growthChannel === 'close') {
-          setStatus('BUD · CLOSED');
+          setStatus(state.disperseTarget > 0.5 ? 'BUD · DISPERSED' : 'BUD · CLOSED');
         }
       });
 
@@ -667,7 +670,7 @@ function initOnlineExperience() {
     highlightCard(card);
     setStatus(badge);
 
-    state.disperseTarget = disperse ? 1 : 0;
+    if (typeof disperse === 'boolean') state.disperseTarget = disperse ? 1 : 0;
 
     if (growth === 'grow') {
       const wasGrowing = growthChannel === 'grow';
@@ -724,7 +727,7 @@ function initOnlineExperience() {
           if (closeVideo.currentTime < dur - 0.12) {
             closeVideo.currentTime = Math.max(0, dur - 0.04);
           }
-          setStatus('BUD · CLOSED');
+          setStatus(state.disperseTarget > 0.5 ? 'BUD · DISPERSED' : 'BUD · CLOSED');
           return;
         }
         if (!wasClosing || closeVideo.paused) {

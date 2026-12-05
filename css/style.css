@@ -966,10 +966,10 @@ ul {
   z-index: 1;
 }
 
-/* Bottom 4-Combination Gesture Dock inside Modal */
+/* Gesture controls inside the modal */
 .exp-modal-dock {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid var(--rule);
   background: #08080a;
 }
@@ -1041,7 +1041,7 @@ ul {
   margin-top: 1.25rem;
   flex: 1 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid var(--rule);
   border-left: 1px solid var(--rule);
 }
@@ -1944,6 +1944,10 @@ ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .gesture-item:last-child {
+    grid-column: 1 / -1;
+  }
+
   .clips-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1975,6 +1979,22 @@ ul {
 }
 
 @media (max-width: 820px) {
+  .exp-modal-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .exp-dock-btn:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .exp-dock-btn:not(:last-child) {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .exp-dock-btn:last-child {
+    grid-column: 1 / -1;
+  }
+
   .creating-pair,
   .artists-grid,
   .timeline-pair {
@@ -2035,6 +2055,10 @@ ul {
     grid-template-columns: 1fr;
   }
 
+  .gesture-item:last-child {
+    grid-column: auto;
+  }
+
   .gallery-wall {
     columns: 2;
     column-gap: 10px;
@@ -2055,18 +2079,6 @@ ul {
 
   .exp-modal-title {
     display: none;
-  }
-
-  .exp-modal-dock {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .exp-dock-btn:nth-child(2n) {
-    border-right: 0;
-  }
-
-  .exp-dock-btn:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--rule);
   }
 
   .creating-trio {
