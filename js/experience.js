@@ -1,25 +1,27 @@
 const CARD_PRESETS = {
   grow: {
     growth: 'grow',
+    particles: 'intact',
     badge: 'GROWING',
   },
   'close-single': {
     growth: 'close',
+    particles: 'intact',
     badge: 'CLOSING',
   },
   disperse: {
     growth: 'grow',
-    disperse: true,
+    particles: 'disperse',
     badge: 'GROWING · DISPERSING',
   },
   'close-disperse': {
     growth: 'close',
-    disperse: true,
+    particles: 'disperse',
     badge: 'CLOSING · DISPERSING',
   },
   close: {
     growth: 'close',
-    disperse: false,
+    particles: 'reassemble',
     badge: 'CLOSING · REASSEMBLING',
   },
 };
@@ -664,13 +666,15 @@ function initOnlineExperience() {
     resizeTimer = window.setTimeout(rebuildStage, 150);
   });
 
-  function applyChannels({ growth, disperse, card, badge, fromClick = false }) {
+  function applyChannels({ growth, particles, card, badge, fromClick = false }) {
     if (!openVideo || !closeVideo) return;
     syncProgressFromVideo();
     highlightCard(card);
     setStatus(badge);
 
-    if (typeof disperse === 'boolean') state.disperseTarget = disperse ? 1 : 0;
+    state.disperseTarget = particles === 'disperse' ? 1 : 0;
+    // Single-hand controls show the flower immediately, even after a mist effect.
+    if (particles === 'intact') state.disperse = 0;
 
     if (growth === 'grow') {
       const wasGrowing = growthChannel === 'grow';
