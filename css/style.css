@@ -262,6 +262,7 @@ ul {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
@@ -1116,7 +1117,129 @@ ul {
 }
 
 /* --------------------------------------------------------------------------
-   03 · ARTWORK CREATING PROCESS — FLAT TECHNICAL MONOGRAPH
+   03 · IDEAS & IMAGING SCIENCE
+   -------------------------------------------------------------------------- */
+.creating-lead strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.concept-pipeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+
+.concept-node {
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.concept-visual,
+.concept-figure .lightbox-trigger {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: var(--bg-surface);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.concept-figure {
+  margin: 0;
+}
+
+.concept-figure .lightbox-trigger img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.concept-cam-svg {
+  width: clamp(68px, 8vw, 92px);
+  height: auto;
+  color: var(--ink);
+}
+
+.concept-td-icon {
+  width: clamp(72px, 8.5vw, 96px);
+  height: clamp(72px, 8.5vw, 96px);
+  object-fit: contain;
+}
+
+.concept-meta {
+  padding: 1.15rem 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.concept-step {
+  color: var(--accent);
+}
+
+.concept-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.concept-sub {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.science-ledger {
+  border-top: 1px solid var(--rule);
+  max-width: 72ch;
+}
+
+.science-row {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 0.75rem 2rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+
+.science-row dt {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.science-row dd {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink-body);
+}
+
+.science-pair {
+  padding-top: 0.5rem;
+  border-top: 0;
+}
+
+.science-pair .lightbox-trigger img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* --------------------------------------------------------------------------
+   04 · ARTWORK CREATING PROCESS — FLAT TECHNICAL MONOGRAPH
    -------------------------------------------------------------------------- */
 .creating-group {
   padding-top: clamp(2.5rem, 5vw, 4rem);
@@ -1919,6 +2042,12 @@ ul {
 /* --------------------------------------------------------------------------
    RESPONSIVE BREAKPOINTS
    -------------------------------------------------------------------------- */
+@media (max-width: 1140px) {
+  .site-nav a {
+    padding: 0 0.5rem;
+  }
+}
+
 @media (max-width: 1024px) {
   .section-grid,
   .timeline-entry {
@@ -1992,9 +2121,15 @@ ul {
   }
 
   .creating-pair,
+  .concept-pipeline,
   .artists-grid,
   .timeline-pair {
     grid-template-columns: 1fr;
+  }
+
+  .science-row {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
   }
 
   .creating-trio {

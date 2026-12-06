@@ -14,7 +14,7 @@
   <link rel="preload" href="assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
   <a class="skip-link" href="#artwork">Skip to content</a>
@@ -28,6 +28,7 @@
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="#artwork" data-nav="artwork">Artwork</a>
         <a href="#experience" data-nav="experience">Experience</a>
+        <a href="#ideas" data-nav="ideas">Ideas &amp; Science</a>
         <a href="#creating" data-nav="creating">Creating</a>
         <a href="#schedule" data-nav="schedule">Schedule</a>
         <a href="#gallery" data-nav="gallery">Gallery</a>
@@ -75,12 +76,13 @@
     <nav class="mobile-nav" aria-label="Mobile navigation">
       <a href="#artwork"><span class="mobile-num">01</span>Artwork</a>
       <a href="#experience"><span class="mobile-num">02</span>Online Experience</a>
-      <a href="#creating"><span class="mobile-num">03</span>Creating Process</a>
-      <a href="#schedule"><span class="mobile-num">04</span>Production Schedule</a>
-      <a href="#gallery"><span class="mobile-num">05</span>Visitor Gallery</a>
-      <a href="#artists"><span class="mobile-num">06</span>Artists</a>
-      <a href="#slides"><span class="mobile-num">07</span>Slides &amp; Files</a>
-      <a href="#references"><span class="mobile-num">08</span>References</a>
+      <a href="#ideas"><span class="mobile-num">03</span>Ideas &amp; Imaging Science</a>
+      <a href="#creating"><span class="mobile-num">04</span>Creating Process</a>
+      <a href="#schedule"><span class="mobile-num">05</span>Production Schedule</a>
+      <a href="#gallery"><span class="mobile-num">06</span>Visitor Gallery</a>
+      <a href="#artists"><span class="mobile-num">07</span>Artists</a>
+      <a href="#slides"><span class="mobile-num">08</span>Slides &amp; Files</a>
+      <a href="#references"><span class="mobile-num">09</span>References</a>
     </nav>
     <p class="mobile-meta">SM3805 · School of Creative Media · CityUHK · 2026</p>
   </div>
@@ -194,8 +196,8 @@
           <div class="section-index sub-label">Introduction</div>
           <div class="intro-copy">
             <p>
-              <em>Mist Bloom</em> is an interactive installation built around a hyacinth — a symbol of hope
-              projected onto a delicate fog screen. Through scattering medium imaging, light scatters across fine
+              <em>Mist Bloom</em> is an interactive installation built around a hyacinth projected onto a delicate
+              fog screen. It is a symbol of hope. Through scattering medium imaging, light scatters across fine
               water mist to create a floating image in mid-air. Even within a shifting, fragile mist that evokes
               uncertainty and hardship, the flower continues to grow and bloom, expressing resilience and the
               persistence of hope.
@@ -309,12 +311,171 @@
     </section>
 
     <!-- ================================================================
-         03 · ARTWORK CREATING PROCESS (Updated from Creating Process v9/v6)
+         03 · IDEAS & IMAGING SCIENCE
+         ================================================================ -->
+    <section class="section" id="ideas">
+      <div class="container">
+        <div class="section-grid section-head reveal">
+          <div class="section-index" aria-hidden="true">03</div>
+          <div class="section-title-col">
+            <h2 class="section-title">IDEAS &amp; IMAGING SCIENCE</h2>
+          </div>
+        </div>
+
+        <!-- Part A: Ideas -->
+        <div class="section-grid creating-group reveal">
+          <div class="section-index sub-label">Ideas</div>
+          <div class="creating-body">
+            <h3 class="creating-chapter">Interactive Fog-Screen Projection</h3>
+            <p class="creating-lead">
+              A combination of <strong>fog screen</strong> and <strong>real-time visual programming</strong> in TouchDesigner.
+            </p>
+
+            <ol class="concept-pipeline">
+              <li class="concept-node">
+                <div class="concept-visual concept-visual--icon">
+                  <svg class="concept-cam-svg" viewBox="0 0 96 72" fill="none" aria-hidden="true">
+                    <path d="M29 18h10l4-6h10l4 6h14c5 0 9 4 9 9v26c0 5-4 9-9 9H25c-5 0-9-4-9-9V27c0-5 4-9 9-9h4Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                    <circle cx="52" cy="39" r="15.5" stroke="currentColor" stroke-width="2.4"/>
+                    <circle cx="52" cy="39" r="8.5" stroke="var(--accent)" stroke-width="2"/>
+                    <rect x="24" y="25" width="7" height="4" rx="2" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="concept-meta">
+                  <span class="concept-step mono-num">01 · INPUT</span>
+                  <h4 class="concept-label">Webcam</h4>
+                  <p class="concept-sub">Hand gesture capture</p>
+                </div>
+              </li>
+
+              <li class="concept-node">
+                <div class="concept-visual concept-visual--badge">
+                  <img
+                    src="assets/img/concept/touchdesigner-icon.png"
+                    width="569"
+                    height="569"
+                    loading="lazy"
+                    decoding="async"
+                    alt="TouchDesigner node-based visual programming icon"
+                    class="concept-td-icon"
+                  >
+                </div>
+                <div class="concept-meta">
+                  <span class="concept-step mono-num">02 · PROGRAMMING</span>
+                  <h4 class="concept-label">TouchDesigner</h4>
+                  <p class="concept-sub">Real-time visual programming</p>
+                </div>
+              </li>
+
+              <li class="concept-node">
+                <figure class="concept-figure">
+                  <button
+                    type="button"
+                    class="lightbox-trigger concept-lightbox"
+                    data-lightbox-group="concept"
+                    data-src="assets/img/concept/fog-screen.jpg"
+                    data-caption="Interactive fog-screen projection — floating imagery cast directly onto suspended water mist."
+                  >
+                    <img
+                      src="assets/img/concept/fog-screen.jpg"
+                      width="1172"
+                      height="618"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Blue luminous shapes projected onto a translucent fog screen curtain"
+                    >
+                  </button>
+                </figure>
+                <div class="concept-meta">
+                  <span class="concept-step mono-num">03 · PROJECTION</span>
+                  <h4 class="concept-label">Fog Screen</h4>
+                  <p class="concept-sub">Mid-air vapour curtain</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Part B: Imaging Science -->
+        <div class="section-grid creating-group reveal">
+          <div class="section-index sub-label">Imaging Science</div>
+          <div class="creating-body">
+            <h3 class="creating-chapter">Scattering Medium Imaging</h3>
+
+            <dl class="science-ledger">
+              <div class="science-row">
+                <dt>Core Principle</dt>
+                <dd>Scattering medium imaging</dd>
+              </div>
+              <div class="science-row">
+                <dt>Imaging Medium</dt>
+                <dd>Water mist replaces traditional solid screen</dd>
+              </div>
+              <div class="science-row">
+                <dt>Essence</dt>
+                <dd>Light scatters on suspended particles to create a floating image visible in mid-air</dd>
+              </div>
+            </dl>
+
+            <div class="creating-pair science-pair">
+              <figure class="creating-plate">
+                <button
+                  type="button"
+                  class="lightbox-trigger"
+                  data-lightbox-group="concept"
+                  data-src="assets/img/concept/light-scattering.jpg"
+                  data-caption="Light Scattering — projected beams scatter across fine water droplets suspended in air."
+                >
+                  <img
+                    src="assets/img/concept/light-scattering.jpg"
+                    width="600"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Radial blue light rays illustrating optical light scattering"
+                  >
+                </button>
+                <figcaption class="plate-caption">
+                  <span>Light Scattering</span>
+                  <span class="mono-num">OPTICS</span>
+                </figcaption>
+              </figure>
+
+              <figure class="creating-plate">
+                <button
+                  type="button"
+                  class="lightbox-trigger"
+                  data-lightbox-group="concept"
+                  data-src="assets/img/concept/water-mist.jpg"
+                  data-caption="Water Mist — a suspended vapour plane replaces a traditional solid projection screen."
+                >
+                  <img
+                    src="assets/img/concept/water-mist.jpg"
+                    width="846"
+                    height="423"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Atmospheric mountain projection illustrating floating mist-screen imaging"
+                  >
+                </button>
+                <figcaption class="plate-caption">
+                  <span>Water Mist</span>
+                  <span class="mono-num">MEDIUM</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         04 · ARTWORK CREATING PROCESS (Updated from Creating Process v9/v6)
          ================================================================ -->
     <section class="section" id="creating">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">03</div>
+          <div class="section-index" aria-hidden="true">04</div>
           <div class="section-title-col">
             <h2 class="section-title">CREATING PROCESS</h2>
           </div>
@@ -658,12 +819,12 @@
     </section>
 
     <!-- ================================================================
-         04 · PRODUCTION SCHEDULE (exact milestones from Production schedule.pdf)
+         05 · PRODUCTION SCHEDULE (exact milestones from Production schedule.pdf)
          ================================================================ -->
     <section class="section" id="schedule">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">04</div>
+          <div class="section-index" aria-hidden="true">05</div>
           <div class="section-title-col">
             <h2 class="section-title">PRODUCTION SCHEDULE</h2>
           </div>
@@ -873,12 +1034,12 @@
     </section>
 
     <!-- ================================================================
-         05 · VISITOR GALLERY (5 interaction clips + 25 photographs)
+         06 · VISITOR GALLERY (5 interaction clips + 25 photographs)
          ================================================================ -->
     <section class="section" id="gallery">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">05</div>
+          <div class="section-index" aria-hidden="true">06</div>
           <div class="section-title-col">
             <h2 class="section-title">VISITOR GALLERY</h2>
             <p class="section-note">Live interaction clips and exhibition photography — visitors gesturing and reaching into the mist.</p>
@@ -1087,12 +1248,12 @@
     </section>
 
     <!-- ================================================================
-         06 · ARTISTS
+         07 · ARTISTS
          ================================================================ -->
     <section class="section" id="artists">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">06</div>
+          <div class="section-index" aria-hidden="true">07</div>
           <div class="section-title-col">
             <h2 class="section-title">ARTISTS</h2>
           </div>
@@ -1164,12 +1325,12 @@
     </section>
 
     <!-- ================================================================
-         07 · SLIDES & PROJECT FILES
+         08 · SLIDES & PROJECT FILES
          ================================================================ -->
     <section class="section" id="slides">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">07</div>
+          <div class="section-index" aria-hidden="true">08</div>
           <div class="section-title-col">
             <h2 class="section-title">SLIDES &amp; FILES</h2>
           </div>
@@ -1238,12 +1399,12 @@
     </section>
 
     <!-- ================================================================
-         08 · REFERENCES & CREDITS
+         09 · REFERENCES & CREDITS
          ================================================================ -->
     <section class="section" id="references">
       <div class="container">
         <div class="section-grid section-head reveal">
-          <div class="section-index" aria-hidden="true">08</div>
+          <div class="section-index" aria-hidden="true">09</div>
           <div class="section-title-col">
             <h2 class="section-title">REFERENCES &amp; CREDITS</h2>
           </div>
